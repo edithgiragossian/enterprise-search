@@ -1,0 +1,34 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# Local vector database
+qdrant_storage/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Downloaded AI models and cache
+models/
+.cache/
+*.safetensors
+
+# Local datasets
+data/
+
+# macOS system files
+.DS_Store
+
+# VS Code local settings
+.vscode/
+
+# Logs
+*.log
+
