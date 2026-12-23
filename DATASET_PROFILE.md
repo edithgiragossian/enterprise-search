@@ -333,8 +333,8 @@ to avoid uploading large raw data files.
 - [x] Analyse document quality and formatting.
 - [x] Analyse embedding model compatibility.
 - [x] Document profiling results.
-- [ ] Inspect evaluation questions and ground-truth references.
-- [ ] Create a reproducible evaluation-compatible dataset subset.
+- [x] Inspect evaluation questions and ground-truth references.
+- [x] Create a reproducible evaluation-compatible dataset subset.
 - [ ] Implement text normalisation.
 - [ ] Implement metadata extraction.
 - [ ] Implement document chunking strategies.
@@ -370,3 +370,365 @@ for document chunking.
 These results provide the foundation for developing a robust,
 reproducible, and measurable enterprise document ingestion
 and retrieval pipeline.
+
+
+
+## 18. Evaluation Dataset Coverage
+
+**Analysis date:** 20 December 2026
+
+The original EnterpriseRAG-Bench evaluation dataset contains
+500 questions across multiple enterprise data sources.
+
+Each question was checked against the 5,000 available
+Confluence documents using its expected document IDs.
+
+### Coverage Results
+
+| Coverage category | Questions | Percentage |
+|---|---:|---:|
+| Fully covered | 61 | 12.20% |
+| Partially covered | 53 | 10.60% |
+| Uncovered | 356 | 71.20% |
+| No expected document IDs | 30 | 6.00% |
+| Total | 500 | 100.00% |
+
+Only fully covered questions were selected for the initial
+retrieval evaluation.
+
+This ensures that all expected evidence documents are
+available within the searchable corpus.
+
+The coverage percentage represents dataset availability,
+not retrieval accuracy.
+
+---
+
+## 19. Development Dataset Construction
+
+**Implementation date:** 23 December 2026
+
+**Script:** `build_dataset.py`
+
+A smaller development corpus was constructed to reduce
+computational requirements during repeated retrieval
+and chunking experiments.
+
+### Dataset Selection Strategy
+
+| Parameter | Value |
+|---|---:|
+| Available documents | 5,000 |
+| Eligible evaluation questions | 61 |
+| Total expected document references | 129 |
+| Unique required evidence documents | 128 |
+| Additional randomly sampled documents | 872 |
+| Final development corpus | 1,000 |
+| Random seed | 42 |
+| Percentage of available corpus selected | 20% |
+
+The selection process preserves all required ground-truth
+documents before randomly sampling additional documents.
+
+Sampling is performed without replacement using a fixed
+random seed and sorted document identifiers.
+
+The original dataset remains unchanged.
+
+### Dataset Manifest
+
+Generated file:
+
+`data/processed/development_manifest.json`
+
+The manifest contains:
+
+- Dataset name and version
+- Source type
+- Random seed
+- Available document count
+- Selected document count
+- Unique document identifiers
+- Relative document file paths
+
+The manifest does not duplicate the original document
+contents or contain evaluation answers.
+
+Approximate manifest size: 225 KB.
+
+### Manifest Integrity
+
+SHA-256:
+
+`9a3e4008279c98910baa4aedab08816b0d7b64082f8fd44a9f0dce2e0dcdb2ca`
+
+The checksum was independently verified using the macOS
+`shasum` utility.
+
+Repeated execution of the dataset construction script
+produced an identical manifest checksum.
+
+### Validation Results
+
+| Validation check | Result |
+|---|---|
+| Correct document count | PASSED |
+| Required evidence preserved | PASSED |
+| Unique selected document IDs | PASSED |
+| Independent checksum verification | PASSED |
+| Repeated execution reproducibility | PASSED |
+
+---
+
+## 20. Evaluation Dataset Splitting
+
+**Implementation date:** 23 December 2026
+
+**Script:** `split_evaluation.py`
+
+The 61 eligible evaluation questions were divided into
+development and held-out test sets.
+
+The development set will be used for retrieval
+experimentation and configuration optimisation.
+
+The held-out test set will be reserved for final
+performance evaluation.
+
+Both evaluation sets use the same 1,000-document corpus.
+
+### Split Configuration
+
+| Parameter | Value |
+|---|---:|
+| Target development ratio | 70% |
+| Target test ratio | 30% |
+| Random seed | 42 |
+| Candidate splits evaluated | 2,000 |
+| Independent question groups | 60 |
+| Groups sharing required evidence | 1 |
+
+Questions sharing ground-truth document IDs are grouped
+together before splitting.
+
+Candidate splits are evaluated using split-size deviation
+and question-category distribution.
+
+### Final Split Results
+
+| Measurement | Development | Held-out test |
+|---|---:|---:|
+| Questions | 43 | 18 |
+| Percentage | 70.49% | 29.51% |
+| Unique evidence documents | 89 | 39 |
+
+### Question Category Distribution
+
+| Question category | Development | Test | Total |
+|---|---:|---:|---:|
+| Basic | 13 | 5 | 18 |
+| Semantic | 10 | 5 | 15 |
+| Completeness | 8 | 3 | 11 |
+| Constrained | 6 | 3 | 9 |
+| Miscellaneous | 2 | 1 | 3 |
+| Intra-document reasoning | 2 | 0 | 2 |
+| Project related | 1 | 1 | 2 |
+| Conflicting information | 1 | 0 | 1 |
+| Total | 43 | 18 | 61 |
+
+### Evaluation Separation
+
+| Validation check | Result |
+|---|---|
+| Overlapping question IDs | 0 |
+| Overlapping ground-truth document IDs | 0 |
+| Missing eligible questions | 0 |
+| Missing required evidence | 0 |
+| Internal validation | PASSED |
+
+Grouping questions by shared evidence reduces one
+potential source of evaluation leakage.
+
+Evaluation questions, gold answers and answer facts
+must not be included in the searchable document index.
+
+---
+
+## 21. Evaluation File Integrity and Reproducibility
+
+### Generated Evaluation Files
+
+| File | Records | Approximate size |
+|---|---:|---:|
+| questions.jsonl | 500 | 747 KB |
+| development_questions.jsonl | 43 | 107 KB |
+| test_questions.jsonl | 18 | 48 KB |
+
+All files are stored under `data/evaluation/`.
+
+### Original Evaluation Dataset SHA-256
+
+`f9524b9157cd43aae36b99333a124738804306ea6d07f332d49faa6d3d147905`
+
+### Development Questions SHA-256
+
+`ae3b9125f72d39c549c29e15a715b73ce568cc507a5ec1ea6ddb17345a64dd51`
+
+### Held-Out Test Questions SHA-256
+
+`72832b7683886d277bca857e9f1cb3c7fb8c23b04cc3ee1cf6209102a80fd9b1`
+
+### Independent Verification
+
+The following checks were completed successfully:
+
+- Generated file existence verification
+- Independent JSONL line-count verification
+- Original evaluation file checksum verification
+- Development evaluation file checksum verification
+- Held-out evaluation file checksum verification
+- Repeated execution of the evaluation splitting script
+
+Both executions produced identical evaluation file
+checksums and question distributions.
+
+This demonstrates reproducibility under the current
+input files, implementation and Python environment.
+
+---
+
+## 22. Dataset Preparation Pipeline
+
+    Original EnterpriseRAG-Bench Dataset
+                    |
+                    v
+         5,000 Confluence Documents
+                    |
+                    v
+            Dataset Profiling
+                    |
+                    v
+          Evaluation Coverage Analysis
+                    |
+                    v
+            Deterministic Sampling
+                    |
+                    v
+          1,000-Document Manifest
+                    |
+                    v
+          Manifest Integrity Validation
+                    |
+                    v
+           Evaluation Splitting
+              /             \
+             v               v
+      43 Development     18 Held-Out
+         Questions       Test Questions
+
+The next pipeline stage will process the documents
+referenced by the manifest through normalisation,
+chunking and embedding generation.
+
+---
+
+## 23. Reproduction Instructions
+
+From the project root, activate the existing Python
+virtual environment:
+
+    source .venv/bin/activate
+
+Generate the development dataset manifest:
+
+    python build_dataset.py
+
+Generate the evaluation splits:
+
+    python split_evaluation.py
+
+Verify the manifest checksum:
+
+    shasum -a 256 data/processed/development_manifest.json
+
+Verify evaluation record counts:
+
+    wc -l data/evaluation/*.jsonl
+
+Verify evaluation file checksums:
+
+    shasum -a 256 data/evaluation/*.jsonl
+
+The original dataset files must already be available
+in their expected local directories.
+
+Generated data files remain excluded from Git through
+the project .gitignore configuration.
+
+---
+
+## 24. Experimental Limitations
+
+The current experimental dataset has several limitations:
+
+- Only the first Confluence dataset slice is included.
+- The development corpus contains 1,000 of the 5,000
+  available documents.
+- The corpus is deliberately enriched with required
+  evaluation evidence.
+- The evaluation dataset contains only 61 eligible questions.
+- The held-out test set contains only 18 questions.
+- Conflicting-information and intra-document reasoning
+  questions are absent from the held-out test set.
+- Category balancing is approximate.
+- Ground-truth separation does not eliminate every
+  possible form of evaluation leakage.
+- Manifest checksums verify the manifest bytes, not
+  the contents of every referenced document.
+- Reproducibility has been demonstrated in the current
+  environment, not across different Python versions.
+- Results will not be directly comparable with the
+  full EnterpriseRAG-Bench leaderboard.
+
+No retrieval accuracy measurements have yet been
+performed on the new development corpus.
+
+---
+
+## 25. Dataset Preparation Status
+
+| Milestone | Status |
+|---|---|
+| Dataset acquisition | Completed |
+| Original file integrity verification | Completed |
+| Dataset extraction | Completed |
+| Document profiling | Completed |
+| Evaluation coverage analysis | Completed |
+| Deterministic dataset sampling | Completed |
+| Development manifest generation | Completed |
+| Manifest integrity verification | Completed |
+| Manifest reproducibility | Completed |
+| Evaluation splitting | Completed |
+| Ground-truth separation | Completed |
+| Evaluation integrity verification | Completed |
+| Evaluation reproducibility | Completed |
+| Document normalisation | Pending |
+| Document chunking | Pending |
+| Enterprise embedding generation | Pending |
+| Enterprise vector indexing | Pending |
+| Advanced retrieval benchmarking | Pending |
+
+### Cost Summary
+
+All dataset preparation, sampling, validation and
+evaluation splitting operations were performed locally.
+
+- Paid APIs: None
+- Cloud services: None
+- Additional software purchases: None
+- Additional expenditure: AUD $0.00
+
+### Next Engineering Milestone
+
+Step 19: Document Chunking and Normalisation.
+

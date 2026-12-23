@@ -10,40 +10,52 @@ documents using semantic, keyword and hybrid search.
 The project is built from scratch using free, open-source tools
 and locally executed AI models.
 
-The system currently supports document ingestion, persistent
-vector storage and semantic document retrieval.
+The system currently supports basic document ingestion, persistent
+vector storage, semantic document retrieval, enterprise dataset
+profiling and reproducible evaluation dataset preparation.
 
-Future development will introduce hybrid retrieval, reranking,
-RAG answer generation, automated evaluation and performance
-optimisation.
+A controlled development corpus of 1,000 enterprise documents
+has been prepared for advanced ingestion and retrieval experiments.
+
+Future development will introduce document normalisation,
+chunking, hybrid retrieval, reranking, RAG answer generation,
+automated evaluation and performance optimisation.
 
 ## Project Objectives
 
 - Build an end-to-end enterprise search and RAG system.
+- Process realistic enterprise document collections.
+- Compare document chunking strategies.
 - Compare semantic, keyword and hybrid retrieval strategies.
 - Evaluate retrieval quality using measurable metrics.
+- Establish reproducible experimental datasets.
 - Benchmark and optimise search latency.
 - Generate answers supported by retrieved source documents.
 - Deploy the system locally without paid infrastructure.
 
 ## Technology Stack
 
-- Python 3.12.10
-- PyTorch 2.2.2
-- NumPy 1.26.4
-- Sentence Transformers 3.3.1
-- Transformers 4.46.3
-- BAAI/bge-small-en-v1.5
-- Qdrant Client 1.20.1
-- Git and GitHub
+| Technology | Version or specification | Purpose |
+|---|---|---|
+| Python | 3.12.10 | Core development |
+| PyTorch | 2.2.2 | Model execution |
+| NumPy | 1.26.4 | Numerical operations |
+| Sentence Transformers | 3.3.1 | Text embeddings |
+| Transformers | 4.46.3 | Model and tokenizer integration |
+| BGE | BAAI/bge-small-en-v1.5 | Embedding model |
+| Qdrant Client | 1.20.1 | Vector storage and retrieval |
+| EnterpriseRAG-Bench | v1.0.0 | Enterprise dataset and evaluation |
+| Git and GitHub | Version control | Source code management |
 
 ## Current Features
+
+### Foundational Search Pipeline
 
 - Local CPU-based embedding generation
 - 384-dimensional text embeddings
 - Cosine similarity testing
 - Persistent vector database storage
-- Document ingestion pipeline
+- Basic document ingestion pipeline
 - Document metadata storage
 - Semantic document retrieval
 - Interactive command-line search
@@ -53,36 +65,85 @@ optimisation.
 - Initial retrieval evaluation
 - Benchmark documentation
 
+### Enterprise Dataset Engineering
+
+- Enterprise dataset acquisition and validation
+- Automated document profiling
+- UTF-8 encoding validation
+- Duplicate document ID detection
+- Document formatting analysis
+- Embedding model token-length analysis
+- Evaluation question coverage analysis
+- Deterministic document sampling
+- Ground-truth evidence preservation
+- Reproducible dataset manifest generation
+- Evidence-aware evaluation splitting
+- Development and held-out test separation
+- SHA-256 file integrity verification
+- Dataset reproducibility testing
+
 ## Current System Architecture
 
-Document Ingestion:
+### 1. Foundational Document Ingestion
 
-    Enterprise Documents
-            |
-            v
-    BGE Embedding Model
-            |
-            v
-    384-Dimensional Embeddings
-            |
-            v
-    Qdrant Vector Database
+    Sample Enterprise Documents
+                |
+                v
+        BGE Embedding Model
+                |
+                v
+       384-Dimensional Embeddings
+                |
+                v
+        Qdrant Vector Database
 
-Semantic Retrieval:
+### 2. Semantic Retrieval
 
     User Search Query
-            |
-            v
-    BGE Query Embedding
-            |
-            v
-    Qdrant Similarity Search
-            |
-            v
-    Top-K Ranked Documents
-            |
-            v
-    Search Results and Latency
+                |
+                v
+        BGE Query Embedding
+                |
+                v
+        Qdrant Similarity Search
+                |
+                v
+        Top-K Ranked Documents
+                |
+                v
+        Search Results and Latency
+
+### 3. Enterprise Dataset Preparation
+
+    EnterpriseRAG-Bench
+                |
+                v
+      5,000 Confluence Documents
+                |
+                v
+      Document Profiling and Validation
+                |
+                v
+      Evaluation Coverage Analysis
+                |
+                v
+      Deterministic Document Sampling
+                |
+                v
+      1,000-Document Development Corpus
+                |
+                v
+      Evidence-Aware Evaluation Splitting
+             /             \
+            v               v
+     43 Development     18 Held-Out
+        Questions       Test Questions
+
+The foundational search pipeline and enterprise dataset
+preparation pipeline are operational.
+
+Integration of the enterprise corpus with the vector database
+is the next stage of development.
 
 ## Project Structure
 
@@ -90,20 +151,219 @@ Semantic Retrieval:
     |
     |-- ingest_test.py
     |-- search_test.py
+    |-- profile_dataset.py
+    |-- build_dataset.py
+    |-- split_evaluation.py
     |-- requirements.txt
     |-- README.md
     |-- BENCHMARKS.md
+    |-- DATASET_PROFILE.md
     |-- .gitignore
-    |-- .venv/             # Local environment
-    |-- qdrant_storage/    # Local vector storage
+    |
+    |-- data/
+    |   |-- raw/
+    |   |   |-- confluence/
+    |   |   |-- confluence_slice_0001.zip
+    |   |
+    |   |-- processed/
+    |   |   |-- development_manifest.json
+    |   |
+    |   |-- evaluation/
+    |       |-- questions.jsonl
+    |       |-- development_questions.jsonl
+    |       |-- test_questions.jsonl
+    |
+    |-- .venv/
+    |-- qdrant_storage/
 
-The virtual environment and vector database storage are
+The virtual environment, raw datasets, generated evaluation
+files, dataset manifests and vector database storage are
 excluded from Git version control.
+
+## Python Modules
+
+| File | Responsibility |
+|---|---|
+| ingest_test.py | Basic document ingestion and vector storage |
+| search_test.py | Semantic retrieval and latency measurement |
+| profile_dataset.py | Enterprise document profiling and validation |
+| build_dataset.py | Deterministic development corpus construction |
+| split_evaluation.py | Evidence-aware evaluation dataset splitting |
+
+## Enterprise Dataset
+
+The project uses EnterpriseRAG-Bench, a benchmark dataset
+containing simulated enterprise documents and associated
+evaluation questions.
+
+Official dataset repository:
+
+https://github.com/onyx-dot-app/EnterpriseRAG-Bench
+
+### Dataset Configuration
+
+| Property | Value |
+|---|---|
+| Dataset version | v1.0.0 |
+| Selected source | Confluence |
+| Selected archive | confluence_slice_0001.zip |
+| Document format | Plain text |
+| Available documents | 5,000 |
+| Original evaluation questions | 500 |
+| Archive integrity | SHA-256 verified |
+| Processing environment | Local CPU |
+
+## Enterprise Dataset Profiling Results
+
+### Document Quality
+
+| Metric | Result |
+|---|---:|
+| Documents analysed | 5,000 |
+| Valid non-empty documents | 5,000 |
+| Empty documents | 0 |
+| UTF-8 encoding errors | 0 |
+| File read errors | 0 |
+| Invalid filenames | 0 |
+| Unique document IDs | 5,000 |
+| Duplicate document ID occurrences | 0 |
+| Basic validation rate | 100% |
+
+### Document Formatting
+
+| Formatting characteristic | Documents | Percentage |
+|---|---:|---:|
+| Markdown headings | 1,304 | 26.08% |
+| Escaped newlines | 1,079 | 21.58% |
+| Escaped quotation marks | 1,047 | 20.94% |
+
+Formatting categories may overlap.
+
+Escaped characters may represent legitimate code or
+configuration content rather than formatting errors.
+
+### Document Length and Model Compatibility
+
+| Metric | Result |
+|---|---:|
+| Average characters per document | 9,829.17 |
+| Average words per document | 1,288.25 |
+| Average tokens per document | 2,574.60 |
+| Median tokens per document | 2,529 |
+| Maximum document tokens | 8,030 |
+| Embedding model sequence limit | 512 tokens |
+| Documents exceeding model limit | 4,913 |
+| Percentage exceeding model limit | 98.26% |
+| Profiling duration | 23.32 seconds |
+| Profiling throughput | 214.41 documents/second |
+
+### Key Engineering Finding
+
+98.26% of the available enterprise documents exceed the
+embedding model's maximum sequence length.
+
+Embedding complete documents without chunking would risk
+significant information loss through input truncation.
+
+This finding establishes an empirical requirement for
+document chunking and token-length validation.
+
+The reported profiling duration excludes tokenizer
+initialisation and initial file discovery.
+
+## Evaluation Dataset Coverage
+
+The original 500 evaluation questions were checked against
+the available Confluence documents using their expected
+document identifiers.
+
+| Coverage category | Questions | Percentage |
+|---|---:|---:|
+| Fully covered | 61 | 12.20% |
+| Partially covered | 53 | 10.60% |
+| Uncovered | 356 | 71.20% |
+| No expected document IDs | 30 | 6.00% |
+| Total | 500 | 100.00% |
+
+Only fully covered questions were selected for the initial
+enterprise retrieval experiments.
+
+Coverage measures evidence availability, not retrieval accuracy.
+
+## Reproducible Development Corpus
+
+A controlled corpus was constructed to reduce computational
+requirements during repeated retrieval experiments.
+
+| Parameter | Value |
+|---|---:|
+| Available documents | 5,000 |
+| Required evidence documents | 128 |
+| Additional sampled documents | 872 |
+| Selected development documents | 1,000 |
+| Eligible evaluation questions | 61 |
+| Random seed | 42 |
+
+The sampling process preserves all required evidence documents
+before selecting additional documents without replacement.
+
+A dataset manifest records the selected document identifiers
+and their relative file paths.
+
+The original documents remain unchanged.
+
+Repeated execution produced an identical manifest SHA-256
+checksum under the current environment.
+
+## Evaluation Methodology
+
+The 61 eligible questions were divided into development and
+held-out test sets.
+
+Questions sharing expected evidence documents were grouped
+together before splitting.
+
+The splitting algorithm evaluates candidate configurations
+using split-size deviation and question-category distribution.
+
+### Evaluation Split Results
+
+| Metric | Development | Held-out test |
+|---|---:|---:|
+| Questions | 43 | 18 |
+| Percentage | 70.49% | 29.51% |
+| Unique evidence documents | 89 | 39 |
+
+### Validation Results
+
+| Validation | Result |
+|---|---|
+| Overlapping question IDs | 0 |
+| Overlapping expected document IDs | 0 |
+| Required evidence preserved | PASSED |
+| Manifest integrity | PASSED |
+| Evaluation file integrity | PASSED |
+| Manifest reproducibility | PASSED |
+| Evaluation split reproducibility | PASSED |
+
+The development questions will be used for configuration
+optimisation and retrieval experimentation.
+
+The held-out questions will be reserved for final evaluation.
+
+Both evaluation sets use the same 1,000-document corpus.
+
+Evaluation questions, gold answers and answer facts must
+not be included in the searchable document index.
+
+Detailed dataset statistics, methodology, checksums,
+reproduction instructions and limitations are available in
+[DATASET_PROFILE.md](DATASET_PROFILE.md).
 
 ## Initial Embedding Test Results
 
 | Metric | Result |
-|---|---|
+|---|---:|
 | Documents processed | 5 |
 | Documents stored | 5 |
 | Embedding dimensions | 384 |
@@ -139,8 +399,39 @@ selected search queries.
 They do not represent production-level retrieval accuracy
 or performance.
 
+Search latency includes query embedding generation and
+vector retrieval, excluding model initialisation.
+
+No retrieval benchmarks have yet been performed on the
+new 1,000-document enterprise corpus.
+
 Detailed experimental results, methodology and limitations
 are available in [BENCHMARKS.md](BENCHMARKS.md).
+
+## Planned Chunking Experiments
+
+| Experiment | Content-token budget | Overlap |
+|---|---:|---:|
+| A | 128 | 32 |
+| B | 256 | 50 |
+| C | 384 | 64 |
+| D | 480 | 64 |
+
+Planned chunking strategies include:
+
+- Fixed-size token-based chunking
+- Recursive chunking
+- Structure-aware chunking
+
+Final embedding inputs must remain within the model's
+512-token limit, including special tokens and any
+additional title or section context.
+
+Chunking configurations will be compared using retrieval
+quality, processing performance, storage requirements
+and search latency.
+
+No final chunking configuration has been selected.
 
 ## Running the Current Prototype
 
@@ -148,7 +439,7 @@ Activate the existing local virtual environment:
 
     source .venv/bin/activate
 
-Run the document ingestion pipeline:
+Run the basic document ingestion pipeline:
 
     python ingest_test.py
 
@@ -170,6 +461,52 @@ The current prototype requires the embedding model to be
 available in the local model cache and the Qdrant collection
 to have been created.
 
+## Reproducing Enterprise Dataset Preparation
+
+The original dataset archive and evaluation questions must
+first be downloaded from the official EnterpriseRAG-Bench
+repository.
+
+Expected local dataset paths:
+
+    data/raw/confluence/
+    data/evaluation/questions.jsonl
+
+Run the document profiling script:
+
+    python profile_dataset.py
+
+Generate the development corpus manifest:
+
+    python build_dataset.py
+
+Generate the development and held-out evaluation sets:
+
+    python split_evaluation.py
+
+Verify the manifest checksum:
+
+    shasum -a 256 data/processed/development_manifest.json
+
+Verify evaluation question counts:
+
+    wc -l data/evaluation/*.jsonl
+
+Verify evaluation file integrity:
+
+    shasum -a 256 data/evaluation/*.jsonl
+
+These operations do not generate enterprise document
+embeddings or modify the existing vector database.
+
+## Project Documentation
+
+| Document | Description |
+|---|---|
+| [README.md](README.md) | Project overview, architecture and development status |
+| [BENCHMARKS.md](BENCHMARKS.md) | Retrieval experiments and performance benchmarks |
+| [DATASET_PROFILE.md](DATASET_PROFILE.md) | Dataset profiling, sampling, evaluation methodology and reproducibility |
+
 ## Development Roadmap
 
 ### Phase 1 — Foundation
@@ -185,9 +522,22 @@ to have been created.
 
 ### Phase 2 — Advanced Retrieval
 
-- [ ] Enterprise dataset integration
+- [x] Enterprise dataset acquisition
+- [x] Dataset integrity verification
+- [x] Automated document profiling
+- [x] Embedding model compatibility analysis
+- [x] Evaluation coverage analysis
+- [x] Deterministic development corpus construction
+- [x] Dataset manifest generation
+- [x] Evidence-aware evaluation splitting
+- [x] Dataset integrity and reproducibility testing
+- [x] Dataset preparation documentation
+- [ ] Document normalisation
+- [ ] Metadata extraction
 - [ ] Document chunking
 - [ ] Advanced document ingestion
+- [ ] Enterprise embedding generation
+- [ ] Enterprise vector indexing
 - [ ] BM25 keyword search
 - [ ] Hybrid search
 - [ ] Reciprocal Rank Fusion (RRF)
@@ -202,11 +552,13 @@ to have been created.
 ### Phase 4 — Evaluation and Performance
 
 - [ ] Automated retrieval evaluation
+- [ ] Chunking configuration benchmarking
 - [ ] RAG factuality evaluation
 - [ ] P50, P95 and P99 latency benchmarking
 - [ ] Concurrent load testing
 - [ ] Performance profiling
 - [ ] Retrieval optimisation
+- [ ] Final held-out evaluation
 
 ### Phase 5 — Application and Deployment
 
@@ -218,41 +570,90 @@ to have been created.
 
 ## Development Environment
 
-- iMac 27-inch (2020)
-- macOS Sonoma 14.6.1
-- Intel Core i7, 3.8 GHz, 8 cores
-- 32 GB RAM
-- Local CPU processing
+| Component | Specification |
+|---|---|
+| Computer | iMac 27-inch (2020) |
+| Operating system | macOS Sonoma 14.6.1 |
+| Processor | Intel Core i7, 3.8 GHz, 8 cores |
+| Memory | 32 GB RAM |
+| Architecture | x86_64 |
+| Model execution | Local CPU |
+| Vector database | Qdrant local storage |
 
 ## Current Limitations
 
-- Small fictional enterprise dataset
-- Limited number of evaluation queries
-- Fixed Top-K retrieval
-- No similarity score threshold
-- No keyword or hybrid retrieval
-- No cross-encoder reranking
-- No automated relevance evaluation
-- No RAG answer generation
-- No production-level load testing
-- Local Qdrant storage rather than a production server
+### Search Prototype
+
+- Only five fictional enterprise documents are currently indexed.
+- Limited number of initial evaluation queries.
+- Fixed Top-K retrieval.
+- No similarity score threshold.
+- No keyword or hybrid retrieval.
+- No cross-encoder reranking.
+- No automated relevance evaluation.
+- No RAG answer generation.
+- No production-level load testing.
+- Local Qdrant storage rather than a production server.
+
+### Enterprise Dataset
+
+- Only the first Confluence dataset slice is included.
+- The development corpus contains 1,000 documents.
+- The corpus is deliberately enriched with required evidence.
+- Only 61 evaluation questions are eligible.
+- The held-out test set contains only 18 questions.
+- Two question categories are absent from the held-out set.
+- Ground-truth separation does not eliminate all possible
+  evaluation leakage.
+- Duplicate document content has not been investigated.
+- Enterprise document normalisation and chunking are pending.
+- Enterprise embeddings and vector indexing are pending.
+- Retrieval accuracy on the enterprise corpus is not yet measured.
+- Results are not directly comparable with the full
+  EnterpriseRAG-Bench leaderboard.
 
 ## Project Constraints
 
-- Zero software and service expenditure
-- No paid AI APIs
-- No paid cloud infrastructure
-- No subscription-based dependencies
-- Local processing wherever possible
+- Zero additional software and service expenditure.
+- No paid AI APIs.
+- No paid cloud infrastructure.
+- No subscription-based dependencies.
+- Local processing wherever possible.
+- Reproducible engineering experiments.
+- Preservation of original dataset files.
+
+## Cost Summary
+
+| Resource | Additional cost |
+|---|---:|
+| Development software | AUD $0.00 |
+| Python dependencies | AUD $0.00 |
+| Embedding model | AUD $0.00 |
+| Vector database | AUD $0.00 |
+| Enterprise dataset | AUD $0.00 |
+| External AI APIs | AUD $0.00 |
+| Cloud infrastructure | AUD $0.00 |
+| Total additional expenditure | AUD $0.00 |
 
 ## Project Status
 
 Currently under active development.
+
+Phase 1 — Foundation has been completed.
+
+Phase 2 — Advanced Retrieval is in progress.
 
 The foundational document ingestion and semantic retrieval
 pipeline is operational.
 
 The initial semantic search benchmark has been completed.
 
-Next milestone: Enterprise dataset integration and advanced
-document processing.
+Enterprise dataset profiling, deterministic corpus construction,
+evaluation splitting, integrity verification and reproducibility
+testing have been completed.
+
+A controlled corpus of 1,000 enterprise documents and
+61 evaluation questions is ready for advanced processing.
+
+Next milestone: Document normalisation, metadata extraction
+and document chunking.
