@@ -532,7 +532,7 @@ embeddings or modify the existing vector database.
 - [x] Evidence-aware evaluation splitting
 - [x] Dataset integrity and reproducibility testing
 - [x] Dataset preparation documentation
-- [ ] Document normalisation
+- [x] Document normalisation
 - [ ] Metadata extraction
 - [ ] Document chunking
 - [ ] Advanced document ingestion
@@ -655,5 +655,155 @@ testing have been completed.
 A controlled corpus of 1,000 enterprise documents and
 61 evaluation questions is ready for advanced processing.
 
-Next milestone: Document normalisation, metadata extraction
-and document chunking.
+Next milestone: Metadata extraction and document chunking.
+
+
+
+## Document Normalisation Pipeline
+
+The project implements a reproducible, two-stage
+document normalisation pipeline for preparing
+enterprise documents for downstream RAG processing.
+
+### Version 1: Basic Normalisation
+
+- Standardises document line endings.
+- Removes leading Unicode byte order marks.
+- Removes unnecessary boundary newline characters.
+- Detects escaped newline and quotation patterns.
+- Preserves original source documents.
+- Maintains SHA-256 content fingerprints.
+
+### Version 2: Experimental Advanced Normalisation
+
+- Identifies potential export formatting issues.
+- Applies heuristic-based escaped newline detection.
+- Introduces conservative technical content safeguards.
+- Preserves ambiguous documents.
+- Records transformation decisions and data lineage.
+- Maintains a separate experimental dataset.
+
+### Normalisation Results
+
+| Metric | Result |
+|---|---:|
+| Development corpus | 1,000 documents |
+| V1 modified documents | 468 |
+| Documents containing escaped patterns | 253 |
+| Initial advanced decoding candidates | 152 |
+| Candidates excluded by safety filters | 44 |
+| V2 modified documents | 108 |
+| V2 preserved documents | 892 |
+| Restored newlines | 15,077 |
+| Additional paragraph segments | 2,979 |
+| Independent validation errors | 0 |
+| Reproducible V2 executions | 3/3 |
+| Mean reported V2 throughput | 3,828.29 docs/s |
+
+### Normalisation Architecture
+
+    Raw Confluence Documents
+              |
+              v
+    Development Dataset Manifest
+              |
+              v
+    Basic Normalisation (V1)
+              |
+              v
+    Heuristic Detection
+              |
+              v
+    Conservative Safety Filters
+              |
+              v
+    Experimental Normalisation (V2)
+              |
+              v
+    Metadata Extraction (Planned)
+              |
+              v
+    Document Chunking (Planned)
+
+### Implementation Files
+
+| File | Purpose |
+|---|---|
+| normalise_documents.py | Basic document normalisation |
+| normalise_documents_v2.py | Experimental advanced normalisation |
+| NORMALISATION_REPORT.md | Detailed experiments and validation |
+
+### Reproduce Normalisation
+
+Activate the existing Python virtual environment:
+
+    source .venv/bin/activate
+
+Ensure the development dataset manifest and raw
+source documents are available.
+
+Execute Version 1:
+
+    python normalise_documents.py
+
+Execute Version 2:
+
+    python normalise_documents_v2.py
+
+Verify generated dataset fingerprints:
+
+    shasum -a 256 data/processed/normalised_documents*.jsonl
+
+### Engineering Principles
+
+- Reproducible data processing.
+- Conservative text transformations.
+- Original source preservation.
+- Data versioning and lineage.
+- Independent integrity validation.
+- Controlled experimental comparison.
+- Local execution without paid APIs.
+
+### Current Limitations
+
+Version 2 remains experimental.
+
+The normalisation heuristic has not been validated
+against manually labelled ground truth.
+
+Independent validation confirms transformation
+consistency and metadata integrity, not semantic
+correctness.
+
+Retrieval quality improvements have not yet been
+measured.
+
+Both normalisation versions are preserved for a
+future controlled retrieval ablation study.
+
+### Detailed Technical Report
+
+See [NORMALISATION_REPORT.md](NORMALISATION_REPORT.md)
+for the complete normalisation methodology,
+experimental results, performance measurements,
+validation results and engineering limitations.
+
+### Normalisation Milestone Status
+
+- [x] Basic normalisation.
+- [x] Escaped character investigation.
+- [x] Heuristic detection.
+- [x] Conservative safety filters.
+- [x] Advanced normalisation.
+- [x] Data lineage implementation.
+- [x] File integrity verification.
+- [x] Reproducibility verification.
+- [x] Independent record-level validation.
+- [x] Technical documentation.
+- [ ] Automated regression testing.
+- [ ] Metadata extraction.
+- [ ] Document chunking.
+- [ ] Enterprise embedding generation.
+- [ ] Retrieval ablation study.
+
+Additional project expenditure: $0.00 AUD.
