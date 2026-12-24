@@ -801,9 +801,71 @@ validation results and engineering limitations.
 - [x] Independent record-level validation.
 - [x] Technical documentation.
 - [ ] Automated regression testing.
-- [ ] Metadata extraction.
+- [x] Metadata extraction.
 - [ ] Document chunking.
 - [ ] Enterprise embedding generation.
 - [ ] Retrieval ablation study.
 
 Additional project expenditure: $0.00 AUD.
+
+---
+
+## Document Metadata Extraction
+
+Implemented a reproducible metadata enrichment pipeline
+for both normalisation versions of the 1,000-document
+enterprise development corpus.
+
+### Implemented Capabilities
+
+- Title and date candidate extraction
+- Twenty rule-based document classification categories
+- Multi-label document classification
+- Code-aware heading detection
+- Heading line positions
+- BGE tokenizer-based document statistics
+- SHA-256 integrity validation
+- Cross-version consistency checks
+- Deterministic JSONL output
+
+### Results
+
+| Metric | V1 | V2 |
+|---|---:|---:|
+| Documents enriched | 1,000 | 1,000 |
+| Heading coverage | 62.5% | 72.7% |
+| Detected headings | 9,223 | 10,809 |
+| Total tokens | 2,460,327 | 2,428,294 |
+| Processing time (seconds) | 4.49 | 4.39 |
+| Independent validation | Passed | Passed |
+| Reproducibility | Passed | Passed |
+
+Document type candidate coverage: 62.5%.
+
+Documents exceeding the 512-token model limit: 96.1%.
+
+### Reproduce
+
+    python extract_metadata.py
+
+See [METADATA_REPORT.md](METADATA_REPORT.md) for the
+complete metadata extraction report.
+
+### Milestone Status
+
+- [x] Metadata profiling
+- [x] Metadata schema design
+- [x] Metadata extraction implementation
+- [x] Document classification
+- [x] Code-aware heading detection
+- [x] Independent validation
+- [x] Reproducibility testing
+- [ ] Token-aware document chunking
+- [ ] Enterprise document embedding and indexing
+
+Classification and heading detection remain heuristic.
+Enterprise retrieval quality has not yet been evaluated.
+
+Next milestone: Token-aware document chunking.
+
+Additional project expenditure: AUD $0.00.
