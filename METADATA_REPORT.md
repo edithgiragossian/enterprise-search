@@ -170,7 +170,7 @@ Generated datasets are excluded from Git.
 
 ## 11. Next Milestone
 
-Implement token-aware document chunking.
+Token-aware document chunking is completed and validated. The next milestone is enterprise embedding generation and indexing.
 
 Since 96.1% of development documents exceed the model's
 512-token limit, chunking is necessary to preserve content

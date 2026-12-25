@@ -530,7 +530,7 @@ original source.
     Metadata extraction (implemented for V1 and V2)
               |
               v
-    Document chunking (planned)
+    Document chunking (implemented)
               |
               v
     Embedding generation (planned)
@@ -901,9 +901,9 @@ credit card registrations were required.
 
 - [ ] Automated normalisation regression tests.
 - [ ] Extended plain-text structure detection.
-- [ ] Token-based document chunking.
-- [ ] Recursive chunking.
-- [ ] Structure-aware chunking.
+- [x] Token-based document chunking.
+- [x] Recursive chunking.
+- [x] Structure-aware chunking.
 - [ ] Chunk size experimentation.
 - [ ] Embedding generation for the enterprise corpus.
 - [ ] Enterprise vector indexing.
@@ -936,8 +936,8 @@ controlled downstream retrieval experiments.
 Metadata extraction has since been implemented and validated
 for both normalisation versions.
 
-The next development stage is token-aware document chunking,
-followed by enterprise embedding generation.
+Token-aware document chunking is completed and validated.
+The next development stage is enterprise embedding generation.
 
 Status updated: 25 December 2026.
 

@@ -208,7 +208,7 @@ excluded from the measured duration.
 This measurement represents dataset profiling performance,
 not embedding generation or retrieval performance.
 
-## 10. Proposed Chunking Experiments
+## 10. Chunking Experiment Design
 
 The following configurations will be investigated during
 retrieval benchmarking.
@@ -226,7 +226,7 @@ Final model inputs must remain within the 512-token limit,
 including special tokens and any additional title or
 section context.
 
-### Planned Chunking Strategies
+### Implemented Chunking Strategies
 
 - Fixed-size token-based chunking.
 - Recursive chunking.
@@ -271,7 +271,7 @@ No final chunk size has been selected.
 
 This architecture was proposed during dataset profiling.
 Normalisation and metadata extraction have since been
-implemented. Chunking, embedding and indexing remain pending.
+implemented. Chunking is completed; embedding and indexing remain pending.
 
 ## 12. Proposed Metadata Schema
 
@@ -338,7 +338,7 @@ to avoid uploading large raw data files.
 - [x] Create a reproducible evaluation-compatible dataset subset.
 - [x] Implement text normalisation.
 - [x] Implement metadata extraction.
-- [ ] Implement document chunking strategies.
+- [x] Implement document chunking strategies.
 - [ ] Generate enterprise document embeddings.
 - [ ] Evaluate retrieval quality.
 - [ ] Compare chunking configurations.
@@ -629,7 +629,7 @@ input files, implementation and Python environment.
 
 The documents referenced by the manifest have since
 completed normalisation and metadata extraction.
-Chunking and embedding generation remain pending.
+Chunking is completed. Embedding generation remains pending.
 
 ---
 
@@ -715,7 +715,7 @@ performed on the new development corpus.
 | Evaluation reproducibility | Completed |
 | Document normalisation | Completed |
 | Metadata extraction | Completed |
-| Document chunking | Pending |
+| Document chunking | Completed and validated |
 | Enterprise embedding generation | Pending |
 | Enterprise vector indexing | Pending |
 | Advanced retrieval benchmarking | Pending |
@@ -732,7 +732,7 @@ evaluation splitting operations were performed locally.
 
 ### Next Engineering Milestone
 
-Step 19.4: Token-aware document chunking.
+Step 20: Enterprise embedding generation and indexing.
 
 Status updated: 25 December 2026.
 

@@ -18,7 +18,7 @@ document normalisation and metadata extraction.
 A controlled development corpus of 1,000 enterprise documents
 has been prepared for advanced ingestion and retrieval experiments.
 
-Future development will introduce document chunking,
+Future development will introduce enterprise embedding and indexing,
 hybrid retrieval, reranking, RAG answer generation,
 automated evaluation and performance optimisation.
 
@@ -149,8 +149,8 @@ The foundational search pipeline and enterprise dataset
 preparation pipeline are operational.
 
 Enterprise normalisation and metadata extraction are operational.
-Token-aware chunking is the next stage, followed by embedding
-generation and vector database integration.
+Token-aware chunking is completed and validated.
+The next stage is enterprise embedding generation and vector database integration.
 
 ## Project Structure
 
@@ -427,7 +427,7 @@ new 1,000-document enterprise corpus.
 Detailed experimental results, methodology and limitations
 are available in [BENCHMARKS.md](BENCHMARKS.md).
 
-## Planned Chunking Experiments
+## Document Chunking Experiments
 
 | Experiment | Content-token budget | Overlap |
 |---|---:|---:|
@@ -436,7 +436,7 @@ are available in [BENCHMARKS.md](BENCHMARKS.md).
 | C | 384 | 64 |
 | D | 480 | 64 |
 
-Planned chunking strategies include:
+Implemented chunking strategies include:
 
 - Fixed-size token-based chunking
 - Recursive chunking
@@ -450,7 +450,7 @@ Chunking configurations will be compared using retrieval
 quality, processing performance, storage requirements
 and search latency.
 
-No final chunking configuration has been selected.
+Fixed V2 Configuration B is the initial embedding baseline. Final selection remains subject to retrieval evaluation.
 
 ## Running the Current Prototype
 
@@ -555,7 +555,7 @@ embeddings or modify the existing vector database.
 - [x] Dataset preparation documentation
 - [x] Document normalisation
 - [x] Metadata extraction
-- [ ] Document chunking
+- [x] Document chunking
 - [ ] Advanced document ingestion
 - [ ] Enterprise embedding generation
 - [ ] Enterprise vector indexing
@@ -627,7 +627,7 @@ embeddings or modify the existing vector database.
 - Ground-truth separation does not eliminate all possible
   evaluation leakage.
 - Duplicate document content has not been investigated.
-- Enterprise document chunking is pending.
+- Enterprise document chunking is completed and validated.
 - Normalisation V2 remains experimental.
 - Metadata classification and heading detection are heuristic.
 - Enterprise embeddings and vector indexing are pending.
@@ -683,7 +683,7 @@ pipelines have been implemented and validated.
 
 Enterprise embedding generation and indexing remain pending.
 
-Next milestone: Token-aware document chunking.
+Next milestone: Enterprise embedding generation and indexing.
 
 
 
@@ -751,7 +751,7 @@ enterprise documents for downstream RAG processing.
     Metadata Extraction (Implemented for V1 and V2)
               |
               v
-    Document Chunking (Planned)
+    Document Chunking (Implemented)
 
 ### Implementation Files
 
@@ -830,7 +830,7 @@ validation results and engineering limitations.
 - [x] Technical documentation.
 - [ ] Automated regression testing.
 - [x] Metadata extraction.
-- [ ] Document chunking.
+- [x] Document chunking.
 - [ ] Enterprise embedding generation.
 - [ ] Retrieval ablation study.
 
@@ -888,12 +888,60 @@ complete metadata extraction report.
 - [x] Code-aware heading detection
 - [x] Independent validation
 - [x] Reproducibility testing
-- [ ] Token-aware document chunking
+- [x] Token-aware document chunking
 - [ ] Enterprise document embedding and indexing
 
 Classification and heading detection remain heuristic.
 Enterprise retrieval quality has not yet been evaluated.
 
-Next milestone: Token-aware document chunking.
+Next milestone: Enterprise embedding generation and indexing.
 
 Additional project expenditure: AUD $0.00.
+
+## Advanced Document Chunking
+
+The project implements three token-aware chunking strategies:
+
+- Fixed-token chunking.
+- Recursive boundary-aware chunking.
+- Structure-aware chunking with section metadata.
+
+### Experimental results
+
+| Strategy | Datasets | Total chunks |
+|---|---:|---:|
+| Fixed-token | 8 | 103713 |
+| Recursive | 4 | 47954 |
+| Structure-aware | 2 | 35846 |
+| Total | 14 | 187513 |
+
+All 187513 experimental chunks passed automated integrity
+validation, including token limits, source preservation,
+metadata checks and globally unique chunk identities.
+
+### Implementation modules
+
+- `chunk_documents.py`
+- `recursive_chunk_documents.py`
+- `structure_chunk_documents.py`
+- `validate_chunks.py`
+
+### Technical report
+
+See [CHUNKING_REPORT.md](CHUNKING_REPORT.md) for experimental
+results, validation, reproduction instructions and limitations.
+
+### Current milestone
+
+- [x] Fixed-token chunking
+- [x] Recursive chunking
+- [x] Structure-aware chunking
+- [x] Automated chunk validation
+- [x] Preprocessing strategy comparison
+- [ ] Enterprise embedding generation and indexing
+- [ ] Retrieval-quality evaluation
+
+The initial embedding baseline is `fixed_v2_B.jsonl`,
+containing 11999 chunks from 1000 source documents.
+
+All processing remains local and free of paid API usage.
