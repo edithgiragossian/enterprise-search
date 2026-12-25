@@ -12,13 +12,14 @@ and locally executed AI models.
 
 The system currently supports basic document ingestion, persistent
 vector storage, semantic document retrieval, enterprise dataset
-profiling and reproducible evaluation dataset preparation.
+profiling, reproducible evaluation dataset preparation,
+document normalisation and metadata extraction.
 
 A controlled development corpus of 1,000 enterprise documents
 has been prepared for advanced ingestion and retrieval experiments.
 
-Future development will introduce document normalisation,
-chunking, hybrid retrieval, reranking, RAG answer generation,
+Future development will introduce document chunking,
+hybrid retrieval, reranking, RAG answer generation,
 automated evaluation and performance optimisation.
 
 ## Project Objectives
@@ -81,6 +82,11 @@ automated evaluation and performance optimisation.
 - Development and held-out test separation
 - SHA-256 file integrity verification
 - Dataset reproducibility testing
+- Two-stage document normalisation
+- Document metadata extraction
+- Rule-based document classification
+- Code-aware section heading detection
+- Cross-version content and metadata validation
 
 ## Current System Architecture
 
@@ -142,8 +148,9 @@ automated evaluation and performance optimisation.
 The foundational search pipeline and enterprise dataset
 preparation pipeline are operational.
 
-Integration of the enterprise corpus with the vector database
-is the next stage of development.
+Enterprise normalisation and metadata extraction are operational.
+Token-aware chunking is the next stage, followed by embedding
+generation and vector database integration.
 
 ## Project Structure
 
@@ -154,10 +161,15 @@ is the next stage of development.
     |-- profile_dataset.py
     |-- build_dataset.py
     |-- split_evaluation.py
+    |-- normalise_documents.py
+    |-- normalise_documents_v2.py
+    |-- extract_metadata.py
     |-- requirements.txt
     |-- README.md
     |-- BENCHMARKS.md
     |-- DATASET_PROFILE.md
+    |-- NORMALISATION_REPORT.md
+    |-- METADATA_REPORT.md
     |-- .gitignore
     |
     |-- data/
@@ -167,6 +179,10 @@ is the next stage of development.
     |   |
     |   |-- processed/
     |   |   |-- development_manifest.json
+    |   |   |-- normalised_documents.jsonl
+    |   |   |-- normalised_documents_v2.jsonl
+    |   |   |-- enriched_documents_v1.jsonl
+    |   |   |-- enriched_documents_v2.jsonl
     |   |
     |   |-- evaluation/
     |       |-- questions.jsonl
@@ -189,6 +205,9 @@ excluded from Git version control.
 | profile_dataset.py | Enterprise document profiling and validation |
 | build_dataset.py | Deterministic development corpus construction |
 | split_evaluation.py | Evidence-aware evaluation dataset splitting |
+| normalise_documents.py | Conservative document normalisation |
+| normalise_documents_v2.py | Experimental advanced normalisation |
+| extract_metadata.py | Document metadata extraction and validation |
 
 ## Enterprise Dataset
 
@@ -506,6 +525,8 @@ embeddings or modify the existing vector database.
 | [README.md](README.md) | Project overview, architecture and development status |
 | [BENCHMARKS.md](BENCHMARKS.md) | Retrieval experiments and performance benchmarks |
 | [DATASET_PROFILE.md](DATASET_PROFILE.md) | Dataset profiling, sampling, evaluation methodology and reproducibility |
+| [NORMALISATION_REPORT.md](NORMALISATION_REPORT.md) | Normalisation experiments, integrity and validation |
+| [METADATA_REPORT.md](METADATA_REPORT.md) | Metadata extraction, classification and validation |
 
 ## Development Roadmap
 
@@ -533,7 +554,7 @@ embeddings or modify the existing vector database.
 - [x] Dataset integrity and reproducibility testing
 - [x] Dataset preparation documentation
 - [x] Document normalisation
-- [ ] Metadata extraction
+- [x] Metadata extraction
 - [ ] Document chunking
 - [ ] Advanced document ingestion
 - [ ] Enterprise embedding generation
@@ -606,7 +627,9 @@ embeddings or modify the existing vector database.
 - Ground-truth separation does not eliminate all possible
   evaluation leakage.
 - Duplicate document content has not been investigated.
-- Enterprise document normalisation and chunking are pending.
+- Enterprise document chunking is pending.
+- Normalisation V2 remains experimental.
+- Metadata classification and heading detection are heuristic.
 - Enterprise embeddings and vector indexing are pending.
 - Retrieval accuracy on the enterprise corpus is not yet measured.
 - Results are not directly comparable with the full
@@ -653,9 +676,14 @@ evaluation splitting, integrity verification and reproducibility
 testing have been completed.
 
 A controlled corpus of 1,000 enterprise documents and
-61 evaluation questions is ready for advanced processing.
+61 evaluation questions has been prepared.
 
-Next milestone: Metadata extraction and document chunking.
+Both normalisation versions and their metadata enrichment
+pipelines have been implemented and validated.
+
+Enterprise embedding generation and indexing remain pending.
+
+Next milestone: Token-aware document chunking.
 
 
 
@@ -720,7 +748,7 @@ enterprise documents for downstream RAG processing.
     Experimental Normalisation (V2)
               |
               v
-    Metadata Extraction (Planned)
+    Metadata Extraction (Implemented for V1 and V2)
               |
               v
     Document Chunking (Planned)

@@ -269,8 +269,9 @@ No final chunk size has been selected.
               v
     Qdrant vector database
 
-This architecture is proposed and has not yet been
-implemented for the enterprise dataset.
+This architecture was proposed during dataset profiling.
+Normalisation and metadata extraction have since been
+implemented. Chunking, embedding and indexing remain pending.
 
 ## 12. Proposed Metadata Schema
 
@@ -335,8 +336,8 @@ to avoid uploading large raw data files.
 - [x] Document profiling results.
 - [x] Inspect evaluation questions and ground-truth references.
 - [x] Create a reproducible evaluation-compatible dataset subset.
-- [ ] Implement text normalisation.
-- [ ] Implement metadata extraction.
+- [x] Implement text normalisation.
+- [x] Implement metadata extraction.
 - [ ] Implement document chunking strategies.
 - [ ] Generate enterprise document embeddings.
 - [ ] Evaluate retrieval quality.
@@ -626,9 +627,9 @@ input files, implementation and Python environment.
       43 Development     18 Held-Out
          Questions       Test Questions
 
-The next pipeline stage will process the documents
-referenced by the manifest through normalisation,
-chunking and embedding generation.
+The documents referenced by the manifest have since
+completed normalisation and metadata extraction.
+Chunking and embedding generation remain pending.
 
 ---
 
@@ -712,7 +713,8 @@ performed on the new development corpus.
 | Ground-truth separation | Completed |
 | Evaluation integrity verification | Completed |
 | Evaluation reproducibility | Completed |
-| Document normalisation | Pending |
+| Document normalisation | Completed |
+| Metadata extraction | Completed |
 | Document chunking | Pending |
 | Enterprise embedding generation | Pending |
 | Enterprise vector indexing | Pending |
@@ -730,5 +732,11 @@ evaluation splitting operations were performed locally.
 
 ### Next Engineering Milestone
 
-Step 19: Document Chunking and Normalisation.
+Step 19.4: Token-aware document chunking.
+
+Status updated: 25 December 2026.
+
+See [NORMALISATION_REPORT.md](NORMALISATION_REPORT.md)
+and [METADATA_REPORT.md](METADATA_REPORT.md) for subsequent
+implementation results.
 

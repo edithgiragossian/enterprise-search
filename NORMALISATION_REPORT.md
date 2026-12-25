@@ -527,7 +527,7 @@ original source.
     Version 2 experimental dataset
               |
               v
-    Metadata extraction (planned)
+    Metadata extraction (implemented for V1 and V2)
               |
               v
     Document chunking (planned)
@@ -892,11 +892,15 @@ credit card registrations were required.
 - [x] Version 2 reproducibility verification.
 - [x] Version 2 independent record-level validation.
 
+### Subsequent completed milestones
+
+- [x] Metadata extraction.
+- [x] Code-aware heading detection.
+
 ### Upcoming
 
 - [ ] Automated normalisation regression tests.
-- [ ] Metadata extraction.
-- [ ] Document structure detection.
+- [ ] Extended plain-text structure detection.
 - [ ] Token-based document chunking.
 - [ ] Recursive chunking.
 - [ ] Structure-aware chunking.
@@ -929,9 +933,16 @@ Independent validation completed with zero errors.
 Both dataset versions are preserved to support
 controlled downstream retrieval experiments.
 
-The next development stage is metadata extraction,
-followed by document chunking and enterprise
-embedding generation.
+Metadata extraction has since been implemented and validated
+for both normalisation versions.
+
+The next development stage is token-aware document chunking,
+followed by enterprise embedding generation.
+
+Status updated: 25 December 2026.
+
+See [METADATA_REPORT.md](METADATA_REPORT.md) for the
+subsequent metadata extraction results.
 
 ---
 
