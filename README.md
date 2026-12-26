@@ -1060,3 +1060,88 @@ The next milestone is hybrid retrieval using Reciprocal
 Rank Fusion, followed by cross-encoder reranking and
 formal retrieval evaluation.
 
+
+
+## Hybrid Retrieval and Comparative Benchmarking
+
+Completed: 26 December 2026
+
+Implemented configurable weighted Reciprocal Rank
+Fusion combining semantic vector retrieval and
+BM25 keyword retrieval.
+
+### Hybrid Retrieval Features
+
+- Configurable RRF smoothing constant and weights
+- Independent candidate retrieval depths
+- Chunk-level candidate deduplication
+- Deterministic fusion ranking
+- Original retrieval score preservation
+- Metadata filtering
+- Source provenance
+- Explicit failure propagation
+- Context-managed resource cleanup
+- JSON command-line output
+- Automated integration testing
+
+### Automated Validation
+
+| Retrieval suite | Passing tests |
+|---|---:|
+| Semantic | 20 |
+| BM25 | 45 |
+| Hybrid | 51 |
+| Combined | 116 |
+
+All hybrid tests passed in 11.553 seconds.
+
+### Comparative Performance
+
+Benchmark configuration:
+
+- 1,000 enterprise documents
+- 11,999 indexed chunks
+- 10 exploratory queries
+- 10 repetitions per query
+- 300 measured searches
+- 15 warm-up searches
+- Local CPU execution
+
+| Engine | Mean (ms) | P95 (ms) | P99 (ms) | QPS |
+|---|---:|---:|---:|---:|
+| Semantic | 26.81 | 30.63 | 31.06 | 37.30 |
+| BM25 | 70.05 | 171.87 | 193.86 | 14.28 |
+| Hybrid | 106.49 | 201.39 | 225.94 | 9.39 |
+
+All three retrieval engines achieved 100% observed
+ranking stability across the benchmark workload.
+
+Hybrid fusion required only 0.373 ms on average.
+
+The complete benchmark finished in 20.34 seconds.
+
+These measurements describe exploratory retrieval
+performance, not formal retrieval accuracy or
+concurrent production serving capacity.
+
+### Usage
+
+Run hybrid retrieval:
+
+    python hybrid_search.py --query "model deployment requirements" --top-k 5
+
+Run automated tests:
+
+    python -m unittest -v test_hybrid_search
+
+Run comparative benchmarking:
+
+    python -u benchmark_hybrid_search.py --repetitions 10 --warmup 5
+
+### Documentation
+
+See [HYBRID_REPORT.md](HYBRID_REPORT.md) for the
+complete architecture, methodology, validation,
+performance results and limitations.
+
+Next milestone: Cross-Encoder Reranking.
