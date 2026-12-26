@@ -993,3 +993,70 @@ Formal retrieval accuracy and production performance
 remain subject to future evaluation.
 
 The next milestone is BM25 keyword retrieval.
+
+
+
+
+## BM25 Keyword Retrieval
+
+The project includes a persistent SQLite-based BM25
+keyword retrieval engine with technical identifier
+tokenisation, metadata filtering, deterministic ranking
+and structured JSON output.
+
+### Implementation Results
+
+| Metric | Result |
+|---|---:|
+| Documents | 1,000 |
+| Indexed chunks | 11,999 |
+| Lexical tokens | 1,742,266 |
+| Vocabulary | 60,985 |
+| Postings | 1,323,106 |
+| Index build duration | 24.64 seconds |
+| Index size | 264.43 MiB |
+| Independent validation | PASSED |
+| Automated tests | 45/45 PASSED |
+
+### Implementation Files
+
+- `keyword_search.py`
+- `validate_keyword_index.py`
+- `test_keyword_search.py`
+- [BM25 implementation report](BM25_REPORT.md)
+
+### Usage
+
+Build or validate the persistent index:
+
+```bash
+python keyword_search.py --build
+```
+
+Run keyword retrieval:
+
+```bash
+python keyword_search.py --query "rollback" --top-k 5
+```
+
+Run independent index validation:
+
+```bash
+python validate_keyword_index.py
+```
+
+Run automated tests:
+
+```bash
+python -m unittest -v test_keyword_search
+```
+
+### Current Retrieval Architecture
+
+Both semantic vector retrieval and BM25 keyword retrieval
+are implemented and independently validated.
+
+The next milestone is hybrid retrieval using Reciprocal
+Rank Fusion, followed by cross-encoder reranking and
+formal retrieval evaluation.
+
