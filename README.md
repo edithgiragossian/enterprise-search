@@ -18,7 +18,7 @@ document normalisation and metadata extraction.
 A controlled development corpus of 1,000 enterprise documents
 has been prepared for advanced ingestion and retrieval experiments.
 
-Future development will introduce enterprise embedding and indexing,
+Enterprise embedding and indexing are implemented. Future development will introduce
 hybrid retrieval, reranking, RAG answer generation,
 automated evaluation and performance optimisation.
 
@@ -150,7 +150,7 @@ preparation pipeline are operational.
 
 Enterprise normalisation and metadata extraction are operational.
 Token-aware chunking is completed and validated.
-The next stage is enterprise embedding generation and vector database integration.
+Enterprise embedding generation and vector database integration are complete. The next stage is BM25 keyword retrieval.
 
 ## Project Structure
 
@@ -557,8 +557,8 @@ embeddings or modify the existing vector database.
 - [x] Metadata extraction
 - [x] Document chunking
 - [ ] Advanced document ingestion
-- [ ] Enterprise embedding generation
-- [ ] Enterprise vector indexing
+- [x] Enterprise embedding generation
+- [x] Enterprise vector indexing
 - [ ] BM25 keyword search
 - [ ] Hybrid search
 - [ ] Reciprocal Rank Fusion (RRF)
@@ -630,7 +630,7 @@ embeddings or modify the existing vector database.
 - Enterprise document chunking is completed and validated.
 - Normalisation V2 remains experimental.
 - Metadata classification and heading detection are heuristic.
-- Enterprise embeddings and vector indexing are pending.
+- Enterprise embeddings and vector indexing are complete.
 - Retrieval accuracy on the enterprise corpus is not yet measured.
 - Results are not directly comparable with the full
   EnterpriseRAG-Bench leaderboard.
@@ -681,9 +681,9 @@ A controlled corpus of 1,000 enterprise documents and
 Both normalisation versions and their metadata enrichment
 pipelines have been implemented and validated.
 
-Enterprise embedding generation and indexing remain pending.
+Enterprise embedding generation and indexing are complete.
 
-Next milestone: Enterprise embedding generation and indexing.
+Next milestone: BM25 keyword retrieval.
 
 
 
@@ -831,7 +831,7 @@ validation results and engineering limitations.
 - [ ] Automated regression testing.
 - [x] Metadata extraction.
 - [x] Document chunking.
-- [ ] Enterprise embedding generation.
+- [x] Enterprise embedding generation.
 - [ ] Retrieval ablation study.
 
 Additional project expenditure: $0.00 AUD.
@@ -889,12 +889,12 @@ complete metadata extraction report.
 - [x] Independent validation
 - [x] Reproducibility testing
 - [x] Token-aware document chunking
-- [ ] Enterprise document embedding and indexing
+- [x] Enterprise document embedding and indexing
 
 Classification and heading detection remain heuristic.
 Enterprise retrieval quality has not yet been evaluated.
 
-Next milestone: Enterprise embedding generation and indexing.
+Next milestone: BM25 keyword retrieval.
 
 Additional project expenditure: AUD $0.00.
 
@@ -938,10 +938,58 @@ results, validation, reproduction instructions and limitations.
 - [x] Structure-aware chunking
 - [x] Automated chunk validation
 - [x] Preprocessing strategy comparison
-- [ ] Enterprise embedding generation and indexing
+- [x] Enterprise embedding generation and indexing
 - [ ] Retrieval-quality evaluation
 
 The initial embedding baseline is `fixed_v2_B.jsonl`,
 containing 11999 chunks from 1000 source documents.
 
 All processing remains local and free of paid API usage.
+
+## Enterprise Embedding and Semantic Retrieval
+
+The enterprise embedding and semantic retrieval
+pipeline has been implemented and functionally tested.
+
+| Metric | Result |
+|---|---:|
+| Indexed documents | 1,000 |
+| Indexed chunks | 11,999 |
+| Vector dimensions | 384 |
+| Embedding pipeline duration | 7.75 min |
+| Overall indexing throughput | 25.79 chunks/sec |
+| Independent validation duration | 5.71 sec |
+| Mean subsequent-query latency | 27.31 ms |
+| Automated semantic search tests | 20/20 passed |
+
+### Implemented Modules
+
+| Module | Responsibility |
+|---|---|
+| embed_documents.py | Embedding generation and persistent indexing |
+| validate_embeddings.py | Independent database integrity validation |
+| test_embedding_recovery.py | Controlled interruption and recovery testing |
+| semantic_search.py | Enterprise semantic retrieval |
+| test_semantic_search.py | Automated retrieval functional testing |
+
+### Completed Capabilities
+
+- [x] Local embedding generation
+- [x] Persistent enterprise vector indexing
+- [x] Deterministic point identities
+- [x] Resumable embedding pipeline
+- [x] Independent database integrity validation
+- [x] Interrupted-run recovery testing
+- [x] Enterprise semantic search
+- [x] Metadata filtering
+- [x] Structured JSON search responses
+- [x] Automated semantic search testing
+
+See [Embedding and Retrieval Report](EMBEDDING_REPORT.md)
+for configuration, benchmark results, validation,
+reproduction instructions and limitations.
+
+Formal retrieval accuracy and production performance
+remain subject to future evaluation.
+
+The next milestone is BM25 keyword retrieval.

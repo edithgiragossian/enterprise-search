@@ -729,8 +729,8 @@ variable.
 
 | Metric | Version 1 | Version 2 |
 |---|---|---|
-| Total generated chunks | Pending | Pending |
-| Average chunk token count | Pending | Pending |
+| Total generated chunks (fixed B) | 12,164 | 11,999 |
+| Average chunk token count (fixed B) | 248.00 | 248.05 |
 | Recall@5 | Pending | Pending |
 | Precision@5 | Pending | Pending |
 | MRR | Pending | Pending |

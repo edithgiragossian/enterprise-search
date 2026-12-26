@@ -107,7 +107,7 @@ Selected dataset: fixed_v2_B.jsonl.
 - 256-token content budget.
 - 50-token overlap.
 - 248.05 average content tokens.
-- 384-dimensional planned embeddings.
+- 384-dimensional embeddings generated and validated.
 
 This is a provisional engineering baseline, not a
 retrieval-quality winner.
@@ -148,6 +148,6 @@ Run from the project root with the virtual environment active.
 
 All three chunking implementations completed.
 All 14 experimental datasets validated.
-Next milestone: enterprise embedding generation and indexing.
+Enterprise embedding generation and indexing are complete. Next milestone: BM25 keyword retrieval.
 
 Additional expenditure: AUD 0.00.

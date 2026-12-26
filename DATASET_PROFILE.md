@@ -271,7 +271,7 @@ No final chunk size has been selected.
 
 This architecture was proposed during dataset profiling.
 Normalisation and metadata extraction have since been
-implemented. Chunking is completed; embedding and indexing remain pending.
+implemented. Chunking, enterprise embedding and vector indexing are complete.
 
 ## 12. Proposed Metadata Schema
 
@@ -629,7 +629,7 @@ input files, implementation and Python environment.
 
 The documents referenced by the manifest have since
 completed normalisation and metadata extraction.
-Chunking is completed. Embedding generation remains pending.
+Chunking and enterprise embedding generation are complete.
 
 ---
 
@@ -716,8 +716,8 @@ performed on the new development corpus.
 | Document normalisation | Completed |
 | Metadata extraction | Completed |
 | Document chunking | Completed and validated |
-| Enterprise embedding generation | Pending |
-| Enterprise vector indexing | Pending |
+| Enterprise embedding generation | Completed |
+| Enterprise vector indexing | Completed |
 | Advanced retrieval benchmarking | Pending |
 
 ### Cost Summary
