@@ -1145,3 +1145,114 @@ complete architecture, methodology, validation,
 performance results and limitations.
 
 Next milestone: Cross-Encoder Reranking.
+
+
+
+---
+
+## Cross-Encoder Reranking
+
+Implemented a locally executed second-stage neural
+reranking pipeline using MiniLM.
+
+### Capabilities
+
+- Hybrid semantic and BM25 candidate retrieval.
+- Weighted reciprocal rank fusion.
+- Cross-encoder relevance scoring.
+- Configurable candidate depth and batch size.
+- Optional relevance threshold filtering.
+- Deterministic ranking and duplicate validation.
+- Original retrieval score preservation.
+- Source metadata and provenance preservation.
+- Token budget management.
+- Pinned model revision and weight verification.
+- Local-only model loading.
+- Structured JSON output.
+- Component-level latency instrumentation.
+
+### Model Configuration
+
+| Parameter | Value |
+|---|---|
+| Model | cross-encoder/ms-marco-MiniLM-L6-v2 |
+| Parameters | 22.7 million |
+| Device | CPU |
+| Maximum sequence length | 512 |
+| Reranking depth | 20 |
+| Batch size | 1 |
+| Final results | 5 |
+| Relevance threshold | Disabled |
+
+### Integrated Retrieval Benchmark
+
+Measured on an Intel iMac using 400 searches
+across four retrieval strategies.
+
+| Strategy | Mean ms | P95 ms | P99 ms |
+|---|---:|---:|---:|
+| Semantic | 26.01 | 30.54 | 31.86 |
+| BM25 | 68.92 | 144.50 | 205.07 |
+| Hybrid | 113.92 | 241.53 | 284.44 |
+| Reranked | 496.72 | 620.61 | 689.98 |
+
+All strategies demonstrated stable rankings
+across ten repeated exploratory queries.
+
+These measurements represent sequential
+retrieval performance, not concurrent
+production throughput or labelled accuracy.
+
+### Automated Validation
+
+| Component | Passed tests |
+|---|---:|
+| Semantic retrieval | 20 |
+| BM25 retrieval | 45 |
+| Hybrid retrieval | 51 |
+| Cross-encoder reranking | 43 |
+| Total | 159 |
+
+All retrieval regression tests passed.
+
+### Usage
+
+```bash
+python reranker.py --query "rollback" --top-k 5
+```
+
+JSON output:
+
+```bash
+python reranker.py --query "rollback" --top-k 5 --json
+```
+
+Metadata filtering:
+
+```bash
+python reranker.py --query "model deployment requirements" --document-type prd
+```
+
+Run regression tests:
+
+```bash
+python -m unittest discover -s . -p "test_reranker.py" -v
+```
+
+Run the integrated benchmark:
+
+```bash
+python benchmark_reranked_search.py --repetitions 10 --warmup 5
+```
+
+### Documentation
+
+See [RERANKING_REPORT.md](RERANKING_REPORT.md)
+for model selection, implementation details,
+CPU benchmarking, regression results,
+performance analysis and known limitations.
+
+### Next Milestone
+
+Local language model integration and
+retrieval-augmented answer generation.
