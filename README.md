@@ -1,254 +1,237 @@
 
 # Enterprise Search & RAG System
 
-## Project Overview
+A locally executed enterprise search and Retrieval-Augmented
+Generation (RAG) engineering project built with Python,
+open-source AI models and realistic enterprise datasets.
 
-An Enterprise Search and Retrieval-Augmented Generation (RAG)
-system designed to retrieve relevant information from enterprise
-documents using semantic, keyword and hybrid search.
+The project implements a complete document-processing and
+advanced retrieval pipeline, together with a verified local
+language model inference engine.
 
-The project is built from scratch using free, open-source tools
-and locally executed AI models.
+End-to-end retrieval-augmented answer generation is the
+next development milestone.
 
-The system currently supports basic document ingestion, persistent
-vector storage, semantic document retrieval, enterprise dataset
-profiling, reproducible evaluation dataset preparation,
-document normalisation and metadata extraction.
+## Project Highlights
 
-A controlled development corpus of 1,000 enterprise documents
-has been prepared for advanced ingestion and retrieval experiments.
+| Engineering metric | Current result |
+|---|---:|
+| Enterprise documents profiled | 5,000 |
+| Development corpus | 1,000 documents |
+| Experimental chunking datasets | 14 |
+| Experimental chunks validated | 187,513 |
+| Indexed enterprise chunks | 11,999 |
+| Embedding dimensions | 384 |
+| Retrieval strategies | 4 |
+| Locally executed AI models | 3 |
+| Automated regression tests passed | 253/253 |
+| Eligible evaluation questions | 61 |
+| Development evaluation questions | 43 |
+| Held-out evaluation questions | 18 |
+| Additional software/API expenditure | AUD $0.00 |
 
-Enterprise embedding and indexing are implemented. Future development will introduce
-hybrid retrieval, reranking, RAG answer generation,
-automated evaluation and performance optimisation.
+**Current milestone:** Step 24 — Local LLM Integration.
 
-## Project Objectives
+**Next milestone:** Step 25 — Retrieval-Augmented Generation.
+
+**Last updated:** 28 December 2026.
+
+## 1. Project Objectives
 
 - Build an end-to-end enterprise search and RAG system.
 - Process realistic enterprise document collections.
-- Compare document chunking strategies.
-- Compare semantic, keyword and hybrid retrieval strategies.
-- Evaluate retrieval quality using measurable metrics.
-- Establish reproducible experimental datasets.
-- Benchmark and optimise search latency.
-- Generate answers supported by retrieved source documents.
-- Deploy the system locally without paid infrastructure.
+- Implement reproducible document preparation pipelines.
+- Compare multiple token-aware chunking strategies.
+- Implement semantic, keyword and hybrid retrieval.
+- Improve candidate ranking using a neural cross-encoder.
+- Generate grounded answers using a local language model.
+- Preserve source provenance and support citations.
+- Evaluate retrieval quality and answer factuality.
+- Measure and optimise system latency.
+- Build a locally deployed search application.
+- Avoid paid AI APIs and cloud infrastructure.
 
-## Technology Stack
+## 2. Current System Architecture
+
+### 2.1 Offline Document Processing
+
+    EnterpriseRAG-Bench
+            |
+            v
+    Document Acquisition and Validation
+            |
+            v
+    Dataset Profiling
+            |
+            v
+    Deterministic Corpus Construction
+            |
+            v
+    Document Normalisation
+            |
+            v
+    Metadata Extraction
+            |
+            v
+    Token-Aware Chunking
+            |
+            +-----------------------+
+            |                       |
+            v                       v
+    BGE Embeddings            Lexical Tokenisation
+            |                       |
+            v                       v
+    Qdrant Vector Index       SQLite BM25 Index
+
+### 2.2 Online Retrieval
+
+    User Search Query
+            |
+            +-----------------------+
+            |                       |
+            v                       v
+    Semantic Retrieval        BM25 Retrieval
+            |                       |
+            +-----------+-----------+
+                        |
+                        v
+            Weighted Reciprocal Rank Fusion
+                        |
+                        v
+            Cross-Encoder Reranking
+                        |
+                        v
+            Ranked Evidence and Source Metadata
+
+The complete retrieval pipeline is implemented.
+
+Semantic, BM25, hybrid and reranked retrieval can also
+be executed independently.
+
+### 2.3 Local Generation
+
+    User Prompt and System Instructions
+                    |
+                    v
+            Input Validation
+                    |
+                    v
+            Qwen Prompt Formatting
+                    |
+                    v
+            Context Budget Validation
+                    |
+                    v
+            Local GGUF Inference
+                    |
+                    v
+            Structured Generation Response
+
+The local language model engine is implemented,
+independently tested and benchmarked.
+
+### 2.4 Planned End-to-End RAG Architecture
+
+    User Question
+          |
+          v
+    Hybrid Retrieval
+          |
+          v
+    Cross-Encoder Reranking
+          |
+          v
+    Evidence Selection and Deduplication
+          |
+          v
+    Token-Budget-Aware Context Construction
+          |
+          v
+    Local Language Model
+          |
+          v
+    Grounded Answer and Source Citations
+
+The connection between retrieval and generation
+remains the next implementation milestone.
+
+## 3. Technology Stack
 
 | Technology | Version or specification | Purpose |
 |---|---|---|
-| Python | 3.12.10 | Core development |
-| PyTorch | 2.2.2 | Model execution |
+| Python | 3.12.10 | Core application development |
+| PyTorch | 2.2.2 | Neural model execution |
 | NumPy | 1.26.4 | Numerical operations |
 | Sentence Transformers | 3.3.1 | Text embeddings |
 | Transformers | 4.46.3 | Model and tokenizer integration |
-| BGE | BAAI/bge-small-en-v1.5 | Embedding model |
-| Qdrant Client | 1.20.1 | Vector storage and retrieval |
-| EnterpriseRAG-Bench | v1.0.0 | Enterprise dataset and evaluation |
+| BGE | BAAI/bge-small-en-v1.5 | Semantic embeddings |
+| Qdrant Client | 1.20.1 | Persistent vector storage |
+| SQLite | Python standard library | Persistent keyword index |
+| BM25 | Custom implementation | Lexical retrieval |
+| Weighted RRF | Custom implementation | Hybrid ranking |
+| MiniLM | cross-encoder/ms-marco-MiniLM-L6-v2 | Neural reranking |
+| Qwen | Qwen2.5-1.5B-Instruct | Local answer generation |
+| GGUF | Q4_K_M | Quantised model representation |
+| llama-cpp-python | 0.3.16 | Local LLM inference |
+| CMake | 3.31.6 | Native build tooling |
+| Ninja | 1.11.1.4 | Native build automation |
+| unittest | Python standard library | Automated testing |
+| EnterpriseRAG-Bench | v1.0.0 | Enterprise dataset |
 | Git and GitHub | Version control | Source code management |
 
-## Current Features
+FastAPI, Streamlit, monitoring and deployment tooling
+are planned for subsequent milestones.
 
-### Foundational Search Pipeline
-
-- Local CPU-based embedding generation
-- 384-dimensional text embeddings
-- Cosine similarity testing
-- Persistent vector database storage
-- Basic document ingestion pipeline
-- Document metadata storage
-- Semantic document retrieval
-- Interactive command-line search
-- Top-K document retrieval
-- Similarity-based document ranking
-- Search latency measurement
-- Initial retrieval evaluation
-- Benchmark documentation
-
-### Enterprise Dataset Engineering
-
-- Enterprise dataset acquisition and validation
-- Automated document profiling
-- UTF-8 encoding validation
-- Duplicate document ID detection
-- Document formatting analysis
-- Embedding model token-length analysis
-- Evaluation question coverage analysis
-- Deterministic document sampling
-- Ground-truth evidence preservation
-- Reproducible dataset manifest generation
-- Evidence-aware evaluation splitting
-- Development and held-out test separation
-- SHA-256 file integrity verification
-- Dataset reproducibility testing
-- Two-stage document normalisation
-- Document metadata extraction
-- Rule-based document classification
-- Code-aware section heading detection
-- Cross-version content and metadata validation
-
-## Current System Architecture
-
-### 1. Foundational Document Ingestion
-
-    Sample Enterprise Documents
-                |
-                v
-        BGE Embedding Model
-                |
-                v
-       384-Dimensional Embeddings
-                |
-                v
-        Qdrant Vector Database
-
-### 2. Semantic Retrieval
-
-    User Search Query
-                |
-                v
-        BGE Query Embedding
-                |
-                v
-        Qdrant Similarity Search
-                |
-                v
-        Top-K Ranked Documents
-                |
-                v
-        Search Results and Latency
-
-### 3. Enterprise Dataset Preparation
-
-    EnterpriseRAG-Bench
-                |
-                v
-      5,000 Confluence Documents
-                |
-                v
-      Document Profiling and Validation
-                |
-                v
-      Evaluation Coverage Analysis
-                |
-                v
-      Deterministic Document Sampling
-                |
-                v
-      1,000-Document Development Corpus
-                |
-                v
-      Evidence-Aware Evaluation Splitting
-             /             \
-            v               v
-     43 Development     18 Held-Out
-        Questions       Test Questions
-
-The foundational search pipeline and enterprise dataset
-preparation pipeline are operational.
-
-Enterprise normalisation and metadata extraction are operational.
-Token-aware chunking is completed and validated.
-Enterprise embedding generation and vector database integration are complete. The next stage is BM25 keyword retrieval.
-
-## Project Structure
-
-    enterprise-search/
-    |
-    |-- ingest_test.py
-    |-- search_test.py
-    |-- profile_dataset.py
-    |-- build_dataset.py
-    |-- split_evaluation.py
-    |-- normalise_documents.py
-    |-- normalise_documents_v2.py
-    |-- extract_metadata.py
-    |-- requirements.txt
-    |-- README.md
-    |-- BENCHMARKS.md
-    |-- DATASET_PROFILE.md
-    |-- NORMALISATION_REPORT.md
-    |-- METADATA_REPORT.md
-    |-- .gitignore
-    |
-    |-- data/
-    |   |-- raw/
-    |   |   |-- confluence/
-    |   |   |-- confluence_slice_0001.zip
-    |   |
-    |   |-- processed/
-    |   |   |-- development_manifest.json
-    |   |   |-- normalised_documents.jsonl
-    |   |   |-- normalised_documents_v2.jsonl
-    |   |   |-- enriched_documents_v1.jsonl
-    |   |   |-- enriched_documents_v2.jsonl
-    |   |
-    |   |-- evaluation/
-    |       |-- questions.jsonl
-    |       |-- development_questions.jsonl
-    |       |-- test_questions.jsonl
-    |
-    |-- .venv/
-    |-- qdrant_storage/
-
-The virtual environment, raw datasets, generated evaluation
-files, dataset manifests and vector database storage are
-excluded from Git version control.
-
-## Python Modules
-
-| File | Responsibility |
-|---|---|
-| ingest_test.py | Basic document ingestion and vector storage |
-| search_test.py | Semantic retrieval and latency measurement |
-| profile_dataset.py | Enterprise document profiling and validation |
-| build_dataset.py | Deterministic development corpus construction |
-| split_evaluation.py | Evidence-aware evaluation dataset splitting |
-| normalise_documents.py | Conservative document normalisation |
-| normalise_documents_v2.py | Experimental advanced normalisation |
-| extract_metadata.py | Document metadata extraction and validation |
-
-## Enterprise Dataset
+## 4. Enterprise Dataset Engineering
 
 The project uses EnterpriseRAG-Bench, a benchmark dataset
 containing simulated enterprise documents and associated
 evaluation questions.
 
-Official dataset repository:
+Official repository:
 
 https://github.com/onyx-dot-app/EnterpriseRAG-Bench
 
-### Dataset Configuration
+### 4.1 Dataset Configuration
 
 | Property | Value |
 |---|---|
 | Dataset version | v1.0.0 |
 | Selected source | Confluence |
 | Selected archive | confluence_slice_0001.zip |
-| Document format | Plain text |
 | Available documents | 5,000 |
+| Development documents | 1,000 |
 | Original evaluation questions | 500 |
-| Archive integrity | SHA-256 verified |
+| Eligible evaluation questions | 61 |
+| Sampling seed | 42 |
+| File format | Plain text |
 | Processing environment | Local CPU |
 
-## Enterprise Dataset Profiling Results
-
-### Document Quality
+### 4.2 Dataset Profiling
 
 | Metric | Result |
 |---|---:|
 | Documents analysed | 5,000 |
 | Valid non-empty documents | 5,000 |
-| Empty documents | 0 |
 | UTF-8 encoding errors | 0 |
-| File read errors | 0 |
-| Invalid filenames | 0 |
-| Unique document IDs | 5,000 |
-| Duplicate document ID occurrences | 0 |
-| Basic validation rate | 100% |
+| Duplicate document IDs | 0 |
+| Average characters per document | 9,829.17 |
+| Average words per document | 1,288.25 |
+| Average embedding tokens | 2,574.60 |
+| Maximum embedding tokens | 8,030 |
+| Embedding model token limit | 512 |
+| Documents exceeding model limit | 4,913 |
+| Percentage exceeding model limit | 98.26% |
+| Profiling duration | 23.32 seconds |
+| Profiling throughput | 214.41 documents/sec |
 
-### Document Formatting
+The profiling results establish an empirical requirement
+for document chunking.
+
+Embedding complete documents directly would risk
+substantial information loss through truncation.
+
+### 4.3 Document Formatting Analysis
 
 | Formatting characteristic | Documents | Percentage |
 |---|---:|---:|
@@ -258,43 +241,28 @@ https://github.com/onyx-dot-app/EnterpriseRAG-Bench
 
 Formatting categories may overlap.
 
-Escaped characters may represent legitimate code or
-configuration content rather than formatting errors.
+Escaped characters may represent legitimate technical
+content rather than formatting errors.
 
-### Document Length and Model Compatibility
+### 4.4 Reproducible Corpus Construction
 
-| Metric | Result |
-|---|---:|
-| Average characters per document | 9,829.17 |
-| Average words per document | 1,288.25 |
-| Average tokens per document | 2,574.60 |
-| Median tokens per document | 2,529 |
-| Maximum document tokens | 8,030 |
-| Embedding model sequence limit | 512 tokens |
-| Documents exceeding model limit | 4,913 |
-| Percentage exceeding model limit | 98.26% |
-| Profiling duration | 23.32 seconds |
-| Profiling throughput | 214.41 documents/second |
+The development corpus contains:
 
-### Key Engineering Finding
+- 128 required evidence documents.
+- 872 additional deterministically sampled documents.
+- 1,000 unique source documents.
+- A reproducible dataset manifest.
+- SHA-256 integrity fingerprints.
 
-98.26% of the available enterprise documents exceed the
-embedding model's maximum sequence length.
+Original source documents remain unchanged.
 
-Embedding complete documents without chunking would risk
-significant information loss through input truncation.
+The corpus is deliberately enriched with required
+evaluation evidence and is not an unbiased random
+sample of the complete benchmark.
 
-This finding establishes an empirical requirement for
-document chunking and token-length validation.
+## 5. Evaluation Dataset Preparation
 
-The reported profiling duration excludes tokenizer
-initialisation and initial file discovery.
-
-## Evaluation Dataset Coverage
-
-The original 500 evaluation questions were checked against
-the available Confluence documents using their expected
-document identifiers.
+### 5.1 Evidence Coverage
 
 | Coverage category | Questions | Percentage |
 |---|---:|---:|
@@ -304,48 +272,12 @@ document identifiers.
 | No expected document IDs | 30 | 6.00% |
 | Total | 500 | 100.00% |
 
-Only fully covered questions were selected for the initial
-enterprise retrieval experiments.
+Only fully covered questions were selected for
+the initial enterprise evaluation.
 
-Coverage measures evidence availability, not retrieval accuracy.
+Evidence availability does not measure retrieval accuracy.
 
-## Reproducible Development Corpus
-
-A controlled corpus was constructed to reduce computational
-requirements during repeated retrieval experiments.
-
-| Parameter | Value |
-|---|---:|
-| Available documents | 5,000 |
-| Required evidence documents | 128 |
-| Additional sampled documents | 872 |
-| Selected development documents | 1,000 |
-| Eligible evaluation questions | 61 |
-| Random seed | 42 |
-
-The sampling process preserves all required evidence documents
-before selecting additional documents without replacement.
-
-A dataset manifest records the selected document identifiers
-and their relative file paths.
-
-The original documents remain unchanged.
-
-Repeated execution produced an identical manifest SHA-256
-checksum under the current environment.
-
-## Evaluation Methodology
-
-The 61 eligible questions were divided into development and
-held-out test sets.
-
-Questions sharing expected evidence documents were grouped
-together before splitting.
-
-The splitting algorithm evaluates candidate configurations
-using split-size deviation and question-category distribution.
-
-### Evaluation Split Results
+### 5.2 Development and Held-Out Split
 
 | Metric | Development | Held-out test |
 |---|---:|---:|
@@ -353,184 +285,1194 @@ using split-size deviation and question-category distribution.
 | Percentage | 70.49% | 29.51% |
 | Unique evidence documents | 89 | 39 |
 
-### Validation Results
+Validation confirmed:
 
-| Validation | Result |
-|---|---|
-| Overlapping question IDs | 0 |
-| Overlapping expected document IDs | 0 |
-| Required evidence preserved | PASSED |
-| Manifest integrity | PASSED |
-| Evaluation file integrity | PASSED |
-| Manifest reproducibility | PASSED |
-| Evaluation split reproducibility | PASSED |
+- Zero overlapping question IDs.
+- Zero overlapping expected evidence document IDs.
+- Required evidence preservation.
+- Reproducible evaluation splits.
+- Reproducible dataset manifest generation.
 
-The development questions will be used for configuration
-optimisation and retrieval experimentation.
+Development questions will be used for configuration
+selection and retrieval experiments.
 
-The held-out questions will be reserved for final evaluation.
+Held-out questions are reserved for final evaluation.
 
-Both evaluation sets use the same 1,000-document corpus.
+Both sets use the same searchable document corpus.
 
-Evaluation questions, gold answers and answer facts must
-not be included in the searchable document index.
+Evaluation questions, gold answers and answer facts
+must not be indexed as searchable documents.
 
-Detailed dataset statistics, methodology, checksums,
-reproduction instructions and limitations are available in
-[DATASET_PROFILE.md](DATASET_PROFILE.md).
+The held-out set is small and excludes two eligible
+question categories.
 
-## Initial Embedding Test Results
+## 6. Document Normalisation
+
+Two independently preserved normalisation versions
+have been implemented.
+
+### 6.1 Version 1
+
+- UTF-8 document processing.
+- Unicode byte order mark removal.
+- Standardised line endings.
+- Conservative boundary newline removal.
+- Escaped character detection.
+- Original content preservation.
+- SHA-256 content fingerprints.
+
+### 6.2 Version 2
+
+- Heuristic escaped newline detection.
+- Conservative decoding eligibility rules.
+- Code fence safeguards.
+- Double-backslash safeguards.
+- Ambiguous content preservation.
+- Transformation decision tracking.
+- Versioned data lineage.
+
+### 6.3 Normalisation Results
 
 | Metric | Result |
 |---|---:|
-| Documents processed | 5 |
-| Documents stored | 5 |
-| Embedding dimensions | 384 |
-| Related sentence similarity | 0.8464 |
-| Unrelated sentence similarity | 0.4434 |
-| Unrelated sentence similarity | 0.4157 |
+| Development documents | 1,000 |
+| V1 modified documents | 468 |
+| Documents containing escaped patterns | 253 |
+| Initial V2 decoding candidates | 152 |
+| Candidates excluded by safeguards | 44 |
+| V2 modified documents | 108 |
+| V2 preserved documents | 892 |
+| Restored newlines | 15,077 |
+| Additional paragraph segments | 2,979 |
+| Independent validation errors | 0 |
 
-## Semantic Search Benchmark
+Both versions were independently validated
+and reproduced successfully.
 
-### Experiment 001 — Initial Baseline
+Version 2 remains experimental.
 
-| Metric | Result |
-|---|---:|
-| Documents indexed | 5 |
-| Search queries evaluated | 5 |
-| Successful test queries | 5/5 |
-| Top-K retrieval | 3 |
-| Hit Rate@1 | 100% |
-| Hit Rate@3 | 100% |
-| Precision@1 | 100% |
-| Precision@3 | 33.33% |
-| Recall@3 | 100% |
-| Mean Reciprocal Rank | 1.000 |
-| Mean search latency | 604.99 ms |
-| Median search latency | 556.87 ms |
-| Minimum search latency | 553.58 ms |
-| Maximum search latency | 801.31 ms |
+Transformation consistency does not establish
+semantic correctness or improved retrieval quality.
 
-These results represent an initial controlled experiment
-using five fictional enterprise documents and five manually
-selected search queries.
+See [NORMALISATION_REPORT.md](NORMALISATION_REPORT.md).
 
-They do not represent production-level retrieval accuracy
-or performance.
+## 7. Metadata Extraction
 
-Search latency includes query embedding generation and
-vector retrieval, excluding model initialisation.
+The metadata pipeline enriches both normalisation
+versions using a consistent schema.
 
-No retrieval benchmarks have yet been performed on the
-new 1,000-document enterprise corpus.
+Implemented capabilities:
 
-Detailed experimental results, methodology and limitations
-are available in [BENCHMARKS.md](BENCHMARKS.md).
+- Title extraction.
+- Title date candidate detection.
+- Twenty rule-based document classifications.
+- Multi-label document type candidates.
+- Code-aware section heading detection.
+- Heading line positions.
+- Token and word statistics.
+- Source lineage preservation.
+- Deterministic JSONL output.
+- Cross-version integrity validation.
 
-## Document Chunking Experiments
+### Metadata Results
 
-| Experiment | Content-token budget | Overlap |
+| Metric | V1 | V2 |
+|---|---:|---:|
+| Documents enriched | 1,000 | 1,000 |
+| Heading coverage | 62.5% | 72.7% |
+| Detected headings | 9,223 | 10,809 |
+| Total embedding tokens | 2,460,327 | 2,428,294 |
+| Processing time | 4.49 sec | 4.39 sec |
+| Independent validation | Passed | Passed |
+| Reproducibility | Passed | Passed |
+
+Document type candidate coverage: 62.5%.
+
+Documents exceeding the embedding model's
+512-token limit: 96.1%.
+
+Classification and heading detection remain heuristic.
+
+See [METADATA_REPORT.md](METADATA_REPORT.md).
+
+## 8. Advanced Document Chunking
+
+Three token-aware chunking strategies are implemented:
+
+1. Fixed-token chunking.
+2. Recursive boundary-aware chunking.
+3. Structure-aware chunking.
+
+### 8.1 Experimental Configurations
+
+| Configuration | Content-token budget | Overlap |
 |---|---:|---:|
 | A | 128 | 32 |
 | B | 256 | 50 |
 | C | 384 | 64 |
 | D | 480 | 64 |
 
-Implemented chunking strategies include:
+Not every configuration was executed for every strategy.
 
-- Fixed-size token-based chunking
-- Recursive chunking
-- Structure-aware chunking
+Recursive and structure-aware chunking use
+adaptive overlap subject to the configured limit.
 
-Final embedding inputs must remain within the model's
-512-token limit, including special tokens and any
-additional title or section context.
+### 8.2 Experimental Results
 
-Chunking configurations will be compared using retrieval
-quality, processing performance, storage requirements
-and search latency.
+| Strategy | Datasets | Chunks |
+|---|---:|---:|
+| Fixed-token | 8 | 103,713 |
+| Recursive | 4 | 47,954 |
+| Structure-aware | 2 | 35,846 |
+| Total | 14 | 187,513 |
 
-Fixed V2 Configuration B is the initial embedding baseline. Final selection remains subject to retrieval evaluation.
+All experimental chunks passed automated
+integrity validation.
 
-## Running the Current Prototype
+Validation covers:
 
-Activate the existing local virtual environment:
+- Source document preservation.
+- Chunk character offsets.
+- Token limits.
+- Chunk identifiers.
+- Content fingerprints.
+- Metadata consistency.
+- Document coverage.
+- Overlap constraints.
+
+### 8.3 Selected Indexing Baseline
+
+| Parameter | Value |
+|---|---|
+| Dataset | fixed_v2_B.jsonl |
+| Normalisation version | V2 |
+| Chunking strategy | Fixed-token |
+| Content-token budget | 256 |
+| Overlap | 50 |
+| Documents | 1,000 |
+| Chunks | 11,999 |
+| Mean content tokens | 248.05 |
+| Maximum model input tokens | 258 |
+
+The selected configuration is an initial
+engineering baseline, not a proven retrieval winner.
+
+Formal retrieval evaluation will determine
+the final chunking configuration.
+
+See [CHUNKING_REPORT.md](CHUNKING_REPORT.md).
+
+## 9. Enterprise Embedding and Vector Indexing
+
+### 9.1 Embedding Configuration
+
+| Parameter | Value |
+|---|---|
+| Model | BAAI/bge-small-en-v1.5 |
+| Vector dimensions | 384 |
+| Distance metric | Cosine similarity |
+| Normalised embeddings | Enabled |
+| Device | CPU |
+| Model batch size | 8 |
+| Database write batch size | 128 |
+| Vector database | Qdrant local storage |
+| Collection | enterprise_fixed_v2_b |
+
+### 9.2 Implemented Capabilities
+
+- Persistent vector indexing.
+- Deterministic point identifiers.
+- Source manifest validation.
+- Embedding dimension validation.
+- Finite-value and vector norm checks.
+- Recoverable batch processing.
+- Interrupted-run recovery.
+- Idempotent indexing.
+- Independent database validation.
+- Semantic query embeddings.
+- Metadata filtering.
+- Structured JSON responses.
+
+### 9.3 Embedding Results
+
+| Metric | Result |
+|---|---:|
+| Indexed documents | 1,000 |
+| Indexed chunks | 11,999 |
+| Embedding duration | 454.74 sec |
+| Database indexing duration | 10.48 sec |
+| Combined pipeline duration | 465.23 sec |
+| Overall throughput | 25.79 chunks/sec |
+| Independent validation duration | 5.71 sec |
+| Regenerated embedding samples | 32 |
+| Automated semantic search tests | 20/20 |
+
+All stored vectors and payloads passed independent
+integrity validation.
+
+A controlled interruption and recovery test
+confirmed that completed batches were preserved.
+
+See [EMBEDDING_REPORT.md](EMBEDDING_REPORT.md).
+
+## 10. BM25 Keyword Retrieval
+
+The project implements a persistent BM25 retrieval
+engine using SQLite and Python.
+
+### 10.1 Configuration
+
+| Parameter | Value |
+|---|---|
+| Ranking algorithm | BM25 |
+| k1 | 1.5 |
+| b | 0.75 |
+| Tokenisation | Technical lexical tokenisation |
+| Storage | SQLite |
+| Query execution | Read-only database access |
+
+Technical tokenisation preserves compound identifiers
+and indexes their component terms.
+
+The implementation supports exact terminology,
+technical identifiers and metadata filtering.
+
+### 10.2 Indexing Results
+
+| Metric | Result |
+|---|---:|
+| Documents | 1,000 |
+| Indexed chunks | 11,999 |
+| Lexical tokens | 1,742,266 |
+| Vocabulary | 60,985 |
+| Postings | 1,323,106 |
+| Index build duration | 24.64 sec |
+| Index size | 264.43 MiB |
+| Independent validation | Passed |
+| Automated tests | 45/45 |
+
+The index was independently reconstructed and validated.
+
+BM25 relevance parameters remain provisional.
+
+See [BM25_REPORT.md](BM25_REPORT.md).
+
+## 11. Hybrid Retrieval
+
+Semantic and BM25 retrieval are combined using
+configurable weighted Reciprocal Rank Fusion.
+
+### 11.1 Fusion Method
+
+For a candidate appearing in one or more rankings:
+
+    RRF score = sum(weight / (k + rank))
+
+Candidates absent from a retrieval ranking
+receive no contribution from that ranking.
+
+### 11.2 Baseline Configuration
+
+| Parameter | Value |
+|---|---:|
+| Semantic candidate depth | 20 |
+| BM25 candidate depth | 20 |
+| RRF smoothing constant | 60 |
+| Semantic weight | 1.0 |
+| BM25 weight | 1.0 |
+| Default returned results | 5 |
+
+### 11.3 Implemented Capabilities
+
+- Independent retrieval candidate depths.
+- Configurable fusion weights.
+- Chunk-level deduplication.
+- Deterministic ranking.
+- Original score preservation.
+- Candidate overlap statistics.
+- Metadata filtering.
+- Source provenance.
+- Explicit failure propagation.
+- Component latency instrumentation.
+- Structured JSON responses.
+
+All 51 automated hybrid retrieval tests passed.
+
+The combined semantic, BM25 and hybrid
+regression suite passed 116 tests.
+
+See [HYBRID_REPORT.md](HYBRID_REPORT.md).
+
+## 12. Cross-Encoder Reranking
+
+A second-stage neural reranker evaluates
+query-passage relevance after hybrid retrieval.
+
+### 12.1 Model Configuration
+
+| Parameter | Value |
+|---|---|
+| Model | cross-encoder/ms-marco-MiniLM-L6-v2 |
+| Parameters | Approximately 22.7 million |
+| Licence | Apache 2.0 |
+| Device | CPU |
+| Maximum sequence length | 512 |
+| Reranking candidate depth | 20 |
+| Inference batch size | 1 |
+| Default final results | 5 |
+| Relevance threshold | Disabled by default |
+
+### 12.2 Implemented Capabilities
+
+- Pinned model revision.
+- SHA-256 model weight verification.
+- Local-only model loading.
+- Query-passage token budgeting.
+- Cross-encoder relevance scoring.
+- Optional relevance threshold.
+- Deterministic tie-breaking.
+- Original RRF score preservation.
+- Ranking change statistics.
+- Source metadata preservation.
+- Component-level latency measurement.
+
+All 43 automated reranking tests passed.
+
+The combined retrieval regression suite
+passed 159 tests.
+
+Cross-encoder scores are raw relevance logits,
+not calibrated probabilities.
+
+See [RERANKING_REPORT.md](RERANKING_REPORT.md).
+
+## 13. Retrieval Performance Benchmarks
+
+### 13.1 Integrated Retrieval Comparison
+
+Benchmark environment:
+
+- Intel iMac with 32 GB RAM.
+- Local CPU inference.
+- 1,000 enterprise documents.
+- 11,999 indexed chunks.
+- 10 exploratory search queries.
+- 10 repetitions per query.
+- 400 measured searches.
+- 20 warmup searches.
+
+| Strategy | Mean ms | P50 ms | P95 ms | P99 ms |
+|---|---:|---:|---:|---:|
+| Semantic | 26.01 | 24.95 | 30.54 | 31.86 |
+| BM25 | 68.92 | 69.15 | 144.50 | 205.07 |
+| Hybrid | 113.92 | 110.59 | 241.53 | 284.44 |
+| Reranked | 496.72 | 485.04 | 620.61 | 689.98 |
+
+All four strategies demonstrated stable rankings
+across repeated benchmark queries.
+
+### 13.2 Engineering Findings
+
+- Semantic retrieval had the lowest mean latency.
+- BM25 scoring was a major hybrid retrieval cost.
+- Reciprocal Rank Fusion introduced minimal overhead.
+- Cross-encoder inference dominated reranking latency.
+- Reranking changed the top-ranked chunk in 90%
+  of paired benchmark comparisons.
+- Reranking introduced an average of 3.2 new
+  chunks into the top five results.
+
+Ranking changes do not establish improved relevance.
+
+The benchmarks measure exploratory sequential
+performance rather than labelled retrieval accuracy
+or concurrent production capacity.
+
+P95 and P99 estimates remain exploratory.
+
+### 13.3 Initial Foundational Experiment
+
+The original five-document prototype remains
+available as a foundational search experiment.
+
+| Metric | Result |
+|---|---:|
+| Documents | 5 |
+| Manual evaluation queries | 5 |
+| Hit Rate@1 | 100% |
+| Hit Rate@3 | 100% |
+| Precision@1 | 100% |
+| Precision@3 | 33.33% |
+| Recall@3 | 100% |
+| Mean Reciprocal Rank | 1.000 |
+| Mean latency | 604.99 ms |
+
+These results apply only to the small original
+prototype and must not be generalised to
+the enterprise development corpus.
+
+See [BENCHMARKS.md](BENCHMARKS.md).
+
+## 14. Local Language Model Integration
+
+A reusable local inference engine has been implemented
+using a quantised Qwen instruction model.
+
+### 14.1 Model Configuration
+
+| Parameter | Value |
+|---|---|
+| Model | Qwen2.5-1.5B-Instruct |
+| Architecture | Qwen2 |
+| Licence | Apache 2.0 |
+| Quantisation | Q4_K_M |
+| Model format | GGUF v3 |
+| Runtime-reported parameters | Approximately 1.78 billion |
+| Runtime | llama-cpp-python 0.3.16 |
+| Model file size | Approximately 1.04 GiB |
+| Native context window | 32768 tokens |
+| Configured context window | 4096 tokens |
+| CPU threads | 8 |
+| Batch size | 256 |
+| GPU layer offloading | Disabled |
+| KV-cache offloading | Disabled |
+| Default maximum generated tokens | 256 |
+| Temperature | 0.0 |
+| Random seed | 42 |
+
+The model is marketed as part of the 1.5B family.
+The runtime reports approximately 1.78 billion parameters.
+
+### 14.2 Model Integrity
+
+Official model repository:
+
+https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF
+
+Pinned revision:
+
+    a615a81362316d7b9f5a7a9c4313adfdf9b54588
+
+Expected SHA-256:
+
+    6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e
+
+Expected local model path:
+
+    models/qwen/qwen2.5-1.5b-instruct-q4_k_m.gguf
+
+Model weights are excluded from Git.
+
+### 14.3 Implemented Capabilities
+
+- Reusable LocalLLMEngine class.
+- Immutable generation configuration.
+- GGUF header and checksum verification.
+- Runtime version validation.
+- Explicit Qwen prompt formatting.
+- Reserved control-marker rejection.
+- Accurate formatted prompt token counting.
+- Context-window budget validation.
+- Oversized request rejection.
+- Configurable generation parameters.
+- Structured response validation.
+- Token accounting.
+- Generation latency instrumentation.
+- Effective completion throughput measurement.
+- Peak process memory measurement.
+- Thread-safe serialised model access.
+- Context-managed resource cleanup.
+- Offline inference after model acquisition.
+
+### 14.4 Context Budget Management
+
+    Required tokens = Prompt tokens + Reserved completion tokens
+
+Requests exceeding the configured context window
+are rejected before generation.
+
+A controlled test requiring 552 tokens in a
+512-token context window was correctly rejected.
+
+The engine does not silently truncate supplied evidence.
+
+Reserved-marker rejection is not a complete
+prompt-injection defence.
+
+## 15. Local LLM Performance
+
+### 15.1 Benchmark Methodology
+
+- Four synthetic enterprise context workloads.
+- Ten measured repetitions per workload.
+- Four warmup requests.
+- Forty measured generation requests.
+- Shared local model instance.
+- Seeded workload execution order.
+- Maximum generated tokens: 128.
+- Temperature: 0.0.
+- CPU threads: 8.
+- Configured context window: 4096.
+
+### 15.2 Latency Results
+
+| Workload | Prompt tokens | Mean ms | P95 ms | P99 ms |
+|---|---:|---:|---:|---:|
+| Short | 118 | 1244.55 | 1270.21 | 1284.28 |
+| Medium | 509 | 2876.78 | 2985.71 | 3018.87 |
+| Long | 1024 | 4763.12 | 4924.29 | 4953.63 |
+| Extended | 2041 | 9552.04 | 9986.25 | 10028.30 |
+
+### 15.3 Effective Generation Throughput
+
+| Workload | Output tokens | Effective tokens/sec |
+|---|---:|---:|
+| Short | 23 | 18.50 |
+| Medium | 28 | 9.75 |
+| Long | 22 | 4.63 |
+| Extended | 27 | 2.83 |
+
+Effective throughput includes prompt processing
+and generation overhead.
+
+It is not isolated decoding throughput.
+
+### 15.4 Reliability and Resource Consumption
+
+| Metric | Result |
+|---|---:|
+| Measured requests completed | 40/40 |
+| Controlled expected-answer matches | 40/40 |
+| Expected-answer match rate | 100% |
+| Workloads with exact answer repeatability | 4/4 |
+| Natural completions | 40/40 |
+| Generation limits reached | 0 |
+| Peak process memory | 1.89 GiB |
+| Engine initialisation | 2771.87 ms |
+| Model loading | 859.92 ms |
+| Total benchmark duration | 209.20 sec |
+| Model checksum unchanged | Yes |
+
+The expected-answer match rate is based on
+lexical matching of controlled policy values.
+
+It does not establish general enterprise
+question-answering accuracy or factuality.
+
+Memory measurements represent cumulative
+process resident-memory peaks.
+
+Retrieval and reranking models were not
+simultaneously loaded during this benchmark.
+
+### 15.5 Engineering Implications
+
+The extended workload was approximately
+7.67 times slower than the short workload.
+
+Prompt length and output length both vary
+between benchmark workloads.
+
+The results support investigating explicit
+context budgets and evidence selection
+during subsequent RAG integration.
+
+Initial RAG integration settings:
+
+| Parameter | Provisional value |
+|---|---|
+| Semantic retrieval depth | 20 |
+| BM25 retrieval depth | 20 |
+| Reranking candidate depth | 20 |
+| Evidence chunks for consideration | 5 |
+| Target total input prompt | 1024-1536 tokens |
+| Maximum generated tokens | 128 |
+| Context window | 4096 |
+
+These settings require formal evaluation
+before final configuration selection.
+
+See [LOCAL_LLM_REPORT.md](LOCAL_LLM_REPORT.md).
+
+## 16. Automated Testing and Validation
+
+### 16.1 Regression Test Results
+
+| Component | Passed tests | Execution time |
+|---|---:|---:|
+| Semantic retrieval | 20/20 | 4.862 sec |
+| BM25 retrieval | 45/45 | 8.974 sec |
+| Hybrid retrieval | 51/51 | 10.665 sec |
+| Cross-encoder reranking | 43/43 | 7.303 sec |
+| Local LLM inference | 94/94 | 17.706 sec |
+| Total | 253/253 | 49.510 sec |
+
+All five regression suites passed after
+installation of the local LLM runtime.
+
+The combined execution time is the sum
+of the reported suite durations.
+
+### 16.2 Additional Validation
+
+- Dataset file integrity.
+- Deterministic corpus construction.
+- Evidence-aware evaluation splitting.
+- Normalisation reproducibility.
+- Independent metadata validation.
+- Chunk-level integrity validation.
+- Embedding database validation.
+- Controlled embedding recovery.
+- BM25 index reconstruction.
+- Reranker model integrity.
+- Local LLM model integrity.
+- Benchmark artifact integrity.
+- Dependency health verification.
+
+These validation procedures are additional
+to the five counted regression suites.
+
+Test counts are not a measurement of
+source-code coverage percentage.
+
+End-to-end RAG testing remains future work.
+
+## 17. Project Structure
+
+    enterprise-search/
+    |
+    |-- ingest_test.py
+    |-- search_test.py
+    |
+    |-- profile_dataset.py
+    |-- build_dataset.py
+    |-- split_evaluation.py
+    |
+    |-- normalise_documents.py
+    |-- normalise_documents_v2.py
+    |-- extract_metadata.py
+    |
+    |-- chunk_documents.py
+    |-- recursive_chunk_documents.py
+    |-- structure_chunk_documents.py
+    |-- validate_chunks.py
+    |
+    |-- embed_documents.py
+    |-- validate_embeddings.py
+    |-- test_embedding_recovery.py
+    |
+    |-- semantic_search.py
+    |-- test_semantic_search.py
+    |
+    |-- keyword_search.py
+    |-- validate_keyword_index.py
+    |-- test_keyword_search.py
+    |
+    |-- hybrid_search.py
+    |-- test_hybrid_search.py
+    |-- benchmark_hybrid_search.py
+    |
+    |-- verify_reranker.py
+    |-- reranker.py
+    |-- test_reranker.py
+    |-- benchmark_reranker.py
+    |-- benchmark_reranked_search.py
+    |
+    |-- verify_llm.py
+    |-- local_llm.py
+    |-- test_local_llm.py
+    |-- benchmark_local_llm.py
+    |
+    |-- README.md
+    |-- requirements.txt
+    |-- .gitignore
+    |
+    |-- BENCHMARKS.md
+    |-- DATASET_PROFILE.md
+    |-- NORMALISATION_REPORT.md
+    |-- METADATA_REPORT.md
+    |-- CHUNKING_REPORT.md
+    |-- EMBEDDING_REPORT.md
+    |-- BM25_REPORT.md
+    |-- HYBRID_REPORT.md
+    |-- RERANKING_REPORT.md
+    |-- LOCAL_LLM_REPORT.md
+    |
+    |-- data/
+    |   |-- raw/
+    |   |-- processed/
+    |   |   |-- chunks/
+    |   |-- evaluation/
+    |   |-- environment/
+    |
+    |-- models/
+    |   |-- qwen/
+    |
+    |-- qdrant_storage/
+    |-- .venv/
+
+The data, models, vector database and virtual
+environment directories are local generated
+or downloaded resources excluded from Git.
+
+## 18. Installation and Reproduction
+
+### 18.1 Environment Requirements
+
+The tested environment is:
+
+- Intel macOS.
+- Python 3.12.10.
+- Apple Command Line Tools.
+- Compatible native C/C++ build tooling.
+- Sufficient local disk space.
+- Locally cached model artifacts.
+
+The pinned dependencies reflect the tested
+Intel macOS environment.
+
+Compatibility with other platforms and Python
+versions has not been established.
+
+### 18.2 Clone the Repository
+
+    git clone https://github.com/edithgiragossian/enterprise-search.git
+
+    cd enterprise-search
+
+### 18.3 Create a Python Virtual Environment
+
+For a new installation:
+
+    python3 -m venv .venv
 
     source .venv/bin/activate
 
-Run the basic document ingestion pipeline:
+For an existing installation, activate
+the existing virtual environment.
 
-    python ingest_test.py
+### 18.4 Dependencies
 
-Run the semantic search application:
+The project dependency snapshot is stored in:
 
-    python search_test.py
+    requirements.txt
 
-Enter a natural-language search question when prompted.
+The local LLM runtime requires a compatible
+native build or platform-specific wheel.
 
-Example:
+The tested Intel macOS build procedure
+is documented in LOCAL_LLM_REPORT.md.
 
-    How many holidays do I get each year?
+Review that procedure before installing
+the complete dependency snapshot.
 
-The application retrieves the three highest-scoring documents
-and displays their similarity scores, department metadata,
-document text and search latency.
+After environment installation, verify
+declared dependency compatibility:
 
-The current prototype requires the embedding model to be
-available in the local model cache and the Qdrant collection
-to have been created.
+    python -m pip check
 
-## Reproducing Enterprise Dataset Preparation
+A successful dependency check does not
+constitute a security vulnerability assessment.
 
-The original dataset archive and evaluation questions must
-first be downloaded from the official EnterpriseRAG-Bench
-repository.
+### 18.5 Dataset Preparation
 
-Expected local dataset paths:
+Download the required Confluence archive
+and evaluation questions from the official
+EnterpriseRAG-Bench repository.
+
+Expected source paths:
 
     data/raw/confluence/
     data/evaluation/questions.jsonl
 
-Run the document profiling script:
+Create the required local directories:
+
+    mkdir -p data/raw data/processed data/evaluation
+
+Execute the preparation pipeline:
 
     python profile_dataset.py
 
-Generate the development corpus manifest:
-
     python build_dataset.py
-
-Generate the development and held-out evaluation sets:
 
     python split_evaluation.py
 
-Verify the manifest checksum:
+    python normalise_documents.py
 
-    shasum -a 256 data/processed/development_manifest.json
+    python normalise_documents_v2.py
 
-Verify evaluation question counts:
+    python extract_metadata.py
 
-    wc -l data/evaluation/*.jsonl
+See DATASET_PROFILE.md for archive
+fingerprints and detailed preparation requirements.
 
-Verify evaluation file integrity:
+### 18.6 Chunking
 
-    shasum -a 256 data/evaluation/*.jsonl
+Generate the selected indexing baseline:
 
-These operations do not generate enterprise document
-embeddings or modify the existing vector database.
+    python chunk_documents.py --version v2 --config B
 
-## Project Documentation
+Generate alternative chunking experiments:
 
-| Document | Description |
+    python recursive_chunk_documents.py --version v2 --config B
+
+    python structure_chunk_documents.py --version v2 --config B
+
+The complete chunk validation script expects
+all 14 experimental datasets to exist.
+
+See CHUNKING_REPORT.md for the full
+experiment reproduction sequence.
+
+### 18.7 Embedding and Indexing
+
+The embedding model must be available
+in the local Hugging Face model cache.
+
+Generate the enterprise vector index:
+
+    python embed_documents.py
+
+Validate stored vectors and payloads:
+
+    python validate_embeddings.py
+
+Build the BM25 index:
+
+    python keyword_search.py --build
+
+Validate the keyword index:
+
+    python validate_keyword_index.py
+
+The current indexing implementation expects
+the pinned development dataset and chunk fingerprints.
+
+### 18.8 Reranker Preparation
+
+Acquire and verify the pinned reranker:
+
+    python verify_reranker.py
+
+This step may download the required model
+artifacts if they are not already cached.
+
+Subsequent reranking uses local-only model loading.
+
+### 18.9 Local LLM Preparation
+
+Download the pinned GGUF model from the
+official model repository.
+
+Place it at:
+
+    models/qwen/qwen2.5-1.5b-instruct-q4_k_m.gguf
+
+Verify the downloaded model:
+
+    shasum -a 256 models/qwen/qwen2.5-1.5b-instruct-q4_k_m.gguf
+
+Compare the result against the expected
+SHA-256 recorded in Section 14.
+
+Run model and runtime verification:
+
+    python verify_llm.py
+
+Detailed native runtime build instructions
+are available in LOCAL_LLM_REPORT.md.
+
+## 19. Running the Current System
+
+Execute commands from the project root
+with the virtual environment activated.
+
+### 19.1 Semantic Search
+
+    python semantic_search.py --query "model deployment requirements" --top-k 5
+
+### 19.2 Keyword Search
+
+    python keyword_search.py --query "rollback" --top-k 5
+
+### 19.3 Hybrid Search
+
+    python hybrid_search.py --query "model deployment requirements" --top-k 5
+
+### 19.4 Reranked Search
+
+    python reranker.py --query "rollback" --top-k 5
+
+### 19.5 Structured JSON Output
+
+    python reranker.py --query "rollback" --top-k 5 --json
+
+### 19.6 Metadata Filtering
+
+    python reranker.py --query "model deployment requirements" --document-type prd
+
+### 19.7 Local Language Model
+
+    python local_llm.py --prompt "Explain enterprise search." --max-new-tokens 128
+
+### 19.8 Structured Local Generation
+
+    python local_llm.py --prompt "Explain enterprise search." --max-new-tokens 128 --json
+
+### 19.9 Original Search Prototype
+
+    python ingest_test.py
+
+    python search_test.py
+
+The original prototype uses a separate
+five-document collection.
+
+The enterprise retrieval and local generation
+commands currently operate independently.
+
+## 20. Running Automated Tests
+
+### Semantic Retrieval
+
+    python -m unittest discover -s . -p "test_semantic_search.py" -v
+
+### BM25 Retrieval
+
+    python -m unittest discover -s . -p "test_keyword_search.py" -v
+
+### Hybrid Retrieval
+
+    python -m unittest discover -s . -p "test_hybrid_search.py" -v
+
+### Cross-Encoder Reranking
+
+    python -m unittest discover -s . -p "test_reranker.py" -v
+
+### Local Language Model
+
+    python -m unittest discover -s . -p "test_local_llm.py" -v
+
+### Dependency Health
+
+    python -m pip check
+
+Some integration tests require the actual
+local models and prepared enterprise indexes.
+
+The test suites should be executed sequentially
+in the tested local storage configuration.
+
+## 21. Running Performance Benchmarks
+
+### Hybrid Retrieval
+
+    python -u benchmark_hybrid_search.py --repetitions 10 --warmup 5
+
+### Reranker CPU Configuration
+
+    python benchmark_reranker.py
+
+### Integrated Retrieval Comparison
+
+    python benchmark_reranked_search.py --repetitions 10 --warmup 5
+
+### Local LLM Performance
+
+    python benchmark_local_llm.py
+
+Generated benchmark reports are stored
+under data/evaluation/.
+
+The technical reports document benchmark
+configurations, measured results and
+artifact fingerprints.
+
+Latency and memory measurements may vary
+between hardware configurations and executions.
+
+## 22. Engineering Design Principles
+
+### Reproducibility
+
+- Deterministic sampling.
+- Pinned model revisions where implemented.
+- Versioned preprocessing outputs.
+- Explicit experimental configurations.
+- Recorded dependency versions.
+- SHA-256 integrity verification.
+- Seeded benchmark execution.
+
+### Reliability
+
+- Defensive input validation.
+- Independent artifact validation.
+- Recoverable embedding batches.
+- Deterministic identifiers.
+- Explicit error propagation.
+- Resource cleanup.
+- Automated regression testing.
+
+### Performance
+
+- Token-aware document processing.
+- CPU batch-size benchmarking.
+- Persistent search indexes.
+- Configurable retrieval candidate depths.
+- Component-level latency instrumentation.
+- Context-window budget management.
+
+### Data Lineage
+
+- Original source document preservation.
+- Document identifiers.
+- Chunk identifiers.
+- Character offsets.
+- Content fingerprints.
+- Metadata preservation.
+- Retrieval score provenance.
+
+## 23. Security and Privacy
+
+The project uses local inference and retrieval
+rather than external paid AI APIs.
+
+Implemented safeguards include:
+
+- Model file integrity verification.
+- Local-only model loading during retrieval.
+- Parameterised SQLite queries.
+- Read-only keyword search connections.
+- Input validation.
+- Context-window protection.
+- Reserved model control-marker rejection.
+- Explicit resource management.
+- Git exclusions for local model weights.
+- Git exclusions for generated datasets and indexes.
+
+The repository does not require external
+language model API credentials.
+
+Future security work includes:
+
+- Enterprise authentication.
+- Document-level authorisation.
+- Multi-user isolation.
+- Comprehensive prompt-injection mitigation.
+- Sensitive information detection.
+- Security audit logging.
+- Dependency vulnerability assessment.
+
+Local execution does not independently
+establish enterprise security or compliance.
+
+## 24. Technical Documentation
+
+| Report | Description |
 |---|---|
-| [README.md](README.md) | Project overview, architecture and development status |
-| [BENCHMARKS.md](BENCHMARKS.md) | Retrieval experiments and performance benchmarks |
-| [DATASET_PROFILE.md](DATASET_PROFILE.md) | Dataset profiling, sampling, evaluation methodology and reproducibility |
-| [NORMALISATION_REPORT.md](NORMALISATION_REPORT.md) | Normalisation experiments, integrity and validation |
-| [METADATA_REPORT.md](METADATA_REPORT.md) | Metadata extraction, classification and validation |
+| [BENCHMARKS.md](BENCHMARKS.md) | Foundational retrieval experiments |
+| [DATASET_PROFILE.md](DATASET_PROFILE.md) | Dataset profiling, sampling and evaluation preparation |
+| [NORMALISATION_REPORT.md](NORMALISATION_REPORT.md) | Text transformations, safeguards and validation |
+| [METADATA_REPORT.md](METADATA_REPORT.md) | Metadata extraction and classification |
+| [CHUNKING_REPORT.md](CHUNKING_REPORT.md) | Chunking experiments and integrity validation |
+| [EMBEDDING_REPORT.md](EMBEDDING_REPORT.md) | Recoverable embedding and vector indexing |
+| [BM25_REPORT.md](BM25_REPORT.md) | Persistent lexical retrieval |
+| [HYBRID_REPORT.md](HYBRID_REPORT.md) | Weighted RRF and comparative benchmarking |
+| [RERANKING_REPORT.md](RERANKING_REPORT.md) | Neural reranking and performance analysis |
+| [LOCAL_LLM_REPORT.md](LOCAL_LLM_REPORT.md) | Local inference, testing and generation benchmarks |
 
-## Development Roadmap
+The technical reports preserve detailed
+methodology, experimental measurements,
+reproduction instructions and limitations.
+
+## 25. Development Environment
+
+| Component | Specification |
+|---|---|
+| Computer | Apple iMac 27-inch, 2020 |
+| Operating system | macOS Sonoma 14.6.1 |
+| Architecture | x86_64 |
+| Processor | Intel Core i7-10700K |
+| CPU frequency | 3.8 GHz |
+| Physical CPU cores | 8 |
+| Logical CPU cores | 16 |
+| RAM | 32 GiB |
+| GPU | AMD Radeon Pro 5500 XT |
+| GPU memory | 8 GB |
+| Python | 3.12.10 |
+| Model execution | Local CPU |
+| Vector storage | Qdrant local mode |
+| Keyword storage | SQLite |
+
+GPU acceleration has not been benchmarked.
+
+The compiled local LLM runtime includes
+Metal support despite the requested
+Metal-disabled build configuration.
+
+GPU layer and KV-cache offloading are
+explicitly disabled in the tested baseline.
+
+The exact native build discrepancy is
+documented in LOCAL_LLM_REPORT.md.
+
+## 26. Current Limitations
+
+### Dataset and Preprocessing
+
+- Only the first Confluence slice is included.
+- The development corpus contains 1,000 documents.
+- Required evaluation evidence is deliberately preserved.
+- The corpus is not representative of the full benchmark.
+- Only 61 evaluation questions are eligible.
+- The held-out set contains only 18 questions.
+- Two eligible question categories are absent from the held-out set.
+- Duplicate document content has not been investigated.
+- Normalisation V2 remains experimental.
+- Metadata extraction relies on heuristics.
+- The optimal chunking strategy is not yet established.
+
+### Retrieval
+
+- Formal enterprise retrieval accuracy is not yet measured.
+- BM25 parameters and RRF weights remain provisional.
+- Reranker relevance thresholds are not calibrated.
+- Semantic retrieval may return irrelevant nearest neighbours.
+- Ranking changes do not prove improved relevance.
+- Qdrant local mode is not a production vector database server.
+- Concurrent retrieval throughput is not established.
+
+### Local Generation
+
+- The language model is relatively small.
+- Complex enterprise reasoning remains unverified.
+- Controlled benchmarks use synthetic evidence.
+- Lexical answer matching does not establish factuality.
+- Only four independent generation workloads were tested.
+- The full native context window has not been evaluated.
+- GPU acceleration remains untested.
+- Native build reproducibility is not fully established.
+- Reserved-marker validation does not prevent all prompt injection.
+
+### Evaluation and Deployment
+
+- End-to-end RAG orchestration is not yet implemented.
+- Citation generation and validation remain future work.
+- Formal factuality evaluation remains future work.
+- Benchmark tail-latency estimates are exploratory.
+- Production-level concurrent load testing is incomplete.
+- Combined retrieval and generation memory is not benchmarked.
+- Source-code coverage percentage is not measured.
+- API, frontend and monitoring are not yet implemented.
+
+Results are not directly comparable with the
+full EnterpriseRAG-Bench leaderboard.
+
+## 27. Development Roadmap
 
 ### Phase 1 — Foundation
+
+Status: Completed.
 
 - [x] Development environment setup
 - [x] Embedding model integration
@@ -543,716 +1485,116 @@ embeddings or modify the existing vector database.
 
 ### Phase 2 — Advanced Retrieval
 
-- [x] Enterprise dataset acquisition
-- [x] Dataset integrity verification
-- [x] Automated document profiling
-- [x] Embedding model compatibility analysis
-- [x] Evaluation coverage analysis
-- [x] Deterministic development corpus construction
-- [x] Dataset manifest generation
-- [x] Evidence-aware evaluation splitting
-- [x] Dataset integrity and reproducibility testing
-- [x] Dataset preparation documentation
-- [x] Document normalisation
-- [x] Metadata extraction
-- [x] Document chunking
-- [ ] Advanced document ingestion
-- [x] Enterprise embedding generation
-- [x] Enterprise vector indexing
-- [ ] BM25 keyword search
-- [ ] Hybrid search
-- [ ] Reciprocal Rank Fusion (RRF)
-- [ ] Cross-encoder reranking
+Status: Completed for the initial development corpus.
+
+- [x] Step 18: Enterprise dataset preparation
+- [x] Step 19: Advanced document chunking
+- [x] Step 20: Enterprise embedding and indexing
+- [x] Step 21: BM25 keyword retrieval
+- [x] Step 22: Weighted hybrid retrieval
+- [x] Step 23: Cross-encoder reranking
+
+Formal retrieval-quality comparison is
+reserved for the evaluation phase.
 
 ### Phase 3 — RAG Integration
 
-- [ ] Local large language model integration
-- [ ] RAG answer generation
-- [ ] Source citations
+Status: In progress.
+
+- [x] Step 24: Local LLM implementation and validation
+- [ ] Step 25: Retrieval-augmented answer generation
+- [ ] Step 26: Source citations
 
 ### Phase 4 — Evaluation and Performance
 
-- [ ] Automated retrieval evaluation
-- [ ] Chunking configuration benchmarking
-- [ ] RAG factuality evaluation
-- [ ] P50, P95 and P99 latency benchmarking
+Status: Planned.
+
+- [ ] Step 27: Automated retrieval evaluation
+- [ ] Step 28: RAG factuality evaluation
+- [ ] Step 29: Comprehensive latency benchmarking
+- [ ] Step 30: Performance optimisation
+- [ ] Chunking configuration comparison
+- [ ] Retrieval parameter optimisation
 - [ ] Concurrent load testing
-- [ ] Performance profiling
-- [ ] Retrieval optimisation
 - [ ] Final held-out evaluation
 
 ### Phase 5 — Application and Deployment
 
-- [ ] FastAPI backend
-- [ ] Streamlit frontend
-- [ ] Monitoring and observability
-- [ ] Local deployment
-- [ ] Final architecture documentation
+Status: Planned.
 
-## Development Environment
+- [ ] Step 31: FastAPI backend
+- [ ] Step 32: Streamlit frontend
+- [ ] Step 33: Monitoring and observability
+- [ ] Step 34: Local deployment
+- [ ] Step 35: Final architecture documentation
+- [ ] Step 36: Portfolio and interview preparation
 
-| Component | Specification |
-|---|---|
-| Computer | iMac 27-inch (2020) |
-| Operating system | macOS Sonoma 14.6.1 |
-| Processor | Intel Core i7, 3.8 GHz, 8 cores |
-| Memory | 32 GB RAM |
-| Architecture | x86_64 |
-| Model execution | Local CPU |
-| Vector database | Qdrant local storage |
+## 28. Project Constraints and Cost
 
-## Current Limitations
+The project is designed to operate without:
 
-### Search Prototype
-
-- Only five fictional enterprise documents are currently indexed.
-- Limited number of initial evaluation queries.
-- Fixed Top-K retrieval.
-- No similarity score threshold.
-- No keyword or hybrid retrieval.
-- No cross-encoder reranking.
-- No automated relevance evaluation.
-- No RAG answer generation.
-- No production-level load testing.
-- Local Qdrant storage rather than a production server.
-
-### Enterprise Dataset
-
-- Only the first Confluence dataset slice is included.
-- The development corpus contains 1,000 documents.
-- The corpus is deliberately enriched with required evidence.
-- Only 61 evaluation questions are eligible.
-- The held-out test set contains only 18 questions.
-- Two question categories are absent from the held-out set.
-- Ground-truth separation does not eliminate all possible
-  evaluation leakage.
-- Duplicate document content has not been investigated.
-- Enterprise document chunking is completed and validated.
-- Normalisation V2 remains experimental.
-- Metadata classification and heading detection are heuristic.
-- Enterprise embeddings and vector indexing are complete.
-- Retrieval accuracy on the enterprise corpus is not yet measured.
-- Results are not directly comparable with the full
-  EnterpriseRAG-Bench leaderboard.
-
-## Project Constraints
-
-- Zero additional software and service expenditure.
-- No paid AI APIs.
-- No paid cloud infrastructure.
-- No subscription-based dependencies.
-- Local processing wherever possible.
-- Reproducible engineering experiments.
-- Preservation of original dataset files.
-
-## Cost Summary
+- Paid language model APIs.
+- Paid cloud infrastructure.
+- Subscription-based dependencies.
+- Paid model inference services.
 
 | Resource | Additional cost |
 |---|---:|
 | Development software | AUD $0.00 |
 | Python dependencies | AUD $0.00 |
-| Embedding model | AUD $0.00 |
-| Vector database | AUD $0.00 |
 | Enterprise dataset | AUD $0.00 |
-| External AI APIs | AUD $0.00 |
+| Embedding model | AUD $0.00 |
+| Reranking model | AUD $0.00 |
+| Local language model | AUD $0.00 |
+| Vector database | AUD $0.00 |
+| External inference APIs | AUD $0.00 |
 | Cloud infrastructure | AUD $0.00 |
-| Total additional expenditure | AUD $0.00 |
+| Total additional software/API expenditure | AUD $0.00 |
 
-## Project Status
+Existing hardware, electricity and internet
+access costs are excluded.
 
-Currently under active development.
+## 29. Project Status
 
-Phase 1 — Foundation has been completed.
+The project has progressed from a five-document
+semantic search prototype to an advanced enterprise
+retrieval system operating on 1,000 documents
+and 11,999 indexed chunks.
 
-Phase 2 — Advanced Retrieval is in progress.
+Four retrieval strategies are implemented:
 
-The foundational document ingestion and semantic retrieval
-pipeline is operational.
+- Semantic vector retrieval.
+- BM25 keyword retrieval.
+- Weighted hybrid retrieval.
+- Cross-encoder reranked retrieval.
 
-The initial semantic search benchmark has been completed.
+A verified local language model inference engine
+is also implemented and independently benchmarked.
 
-Enterprise dataset profiling, deterministic corpus construction,
-evaluation splitting, integrity verification and reproducibility
-testing have been completed.
+The current implementation has passed 253 automated
+regression tests across retrieval and generation.
 
-A controlled corpus of 1,000 enterprise documents and
-61 evaluation questions has been prepared.
+The next milestone connects these components
+into an end-to-end retrieval-augmented generation
+pipeline with explicit evidence selection and
+context-window management.
 
-Both normalisation versions and their metadata enrichment
-pipelines have been implemented and validated.
+Formal quality evaluation, source citations,
+application development and deployment remain
+subsequent milestones.
 
-Enterprise embedding generation and indexing are complete.
+## 30. Author
 
-Next milestone: BM25 keyword retrieval.
+Edith Giragossian
 
+Independent AI engineering portfolio project.
 
+GitHub repository:
 
-## Document Normalisation Pipeline
-
-The project implements a reproducible, two-stage
-document normalisation pipeline for preparing
-enterprise documents for downstream RAG processing.
-
-### Version 1: Basic Normalisation
-
-- Standardises document line endings.
-- Removes leading Unicode byte order marks.
-- Removes unnecessary boundary newline characters.
-- Detects escaped newline and quotation patterns.
-- Preserves original source documents.
-- Maintains SHA-256 content fingerprints.
-
-### Version 2: Experimental Advanced Normalisation
-
-- Identifies potential export formatting issues.
-- Applies heuristic-based escaped newline detection.
-- Introduces conservative technical content safeguards.
-- Preserves ambiguous documents.
-- Records transformation decisions and data lineage.
-- Maintains a separate experimental dataset.
-
-### Normalisation Results
-
-| Metric | Result |
-|---|---:|
-| Development corpus | 1,000 documents |
-| V1 modified documents | 468 |
-| Documents containing escaped patterns | 253 |
-| Initial advanced decoding candidates | 152 |
-| Candidates excluded by safety filters | 44 |
-| V2 modified documents | 108 |
-| V2 preserved documents | 892 |
-| Restored newlines | 15,077 |
-| Additional paragraph segments | 2,979 |
-| Independent validation errors | 0 |
-| Reproducible V2 executions | 3/3 |
-| Mean reported V2 throughput | 3,828.29 docs/s |
-
-### Normalisation Architecture
-
-    Raw Confluence Documents
-              |
-              v
-    Development Dataset Manifest
-              |
-              v
-    Basic Normalisation (V1)
-              |
-              v
-    Heuristic Detection
-              |
-              v
-    Conservative Safety Filters
-              |
-              v
-    Experimental Normalisation (V2)
-              |
-              v
-    Metadata Extraction (Implemented for V1 and V2)
-              |
-              v
-    Document Chunking (Implemented)
-
-### Implementation Files
-
-| File | Purpose |
-|---|---|
-| normalise_documents.py | Basic document normalisation |
-| normalise_documents_v2.py | Experimental advanced normalisation |
-| NORMALISATION_REPORT.md | Detailed experiments and validation |
-
-### Reproduce Normalisation
-
-Activate the existing Python virtual environment:
-
-    source .venv/bin/activate
-
-Ensure the development dataset manifest and raw
-source documents are available.
-
-Execute Version 1:
-
-    python normalise_documents.py
-
-Execute Version 2:
-
-    python normalise_documents_v2.py
-
-Verify generated dataset fingerprints:
-
-    shasum -a 256 data/processed/normalised_documents*.jsonl
-
-### Engineering Principles
-
-- Reproducible data processing.
-- Conservative text transformations.
-- Original source preservation.
-- Data versioning and lineage.
-- Independent integrity validation.
-- Controlled experimental comparison.
-- Local execution without paid APIs.
-
-### Current Limitations
-
-Version 2 remains experimental.
-
-The normalisation heuristic has not been validated
-against manually labelled ground truth.
-
-Independent validation confirms transformation
-consistency and metadata integrity, not semantic
-correctness.
-
-Retrieval quality improvements have not yet been
-measured.
-
-Both normalisation versions are preserved for a
-future controlled retrieval ablation study.
-
-### Detailed Technical Report
-
-See [NORMALISATION_REPORT.md](NORMALISATION_REPORT.md)
-for the complete normalisation methodology,
-experimental results, performance measurements,
-validation results and engineering limitations.
-
-### Normalisation Milestone Status
-
-- [x] Basic normalisation.
-- [x] Escaped character investigation.
-- [x] Heuristic detection.
-- [x] Conservative safety filters.
-- [x] Advanced normalisation.
-- [x] Data lineage implementation.
-- [x] File integrity verification.
-- [x] Reproducibility verification.
-- [x] Independent record-level validation.
-- [x] Technical documentation.
-- [ ] Automated regression testing.
-- [x] Metadata extraction.
-- [x] Document chunking.
-- [x] Enterprise embedding generation.
-- [ ] Retrieval ablation study.
-
-Additional project expenditure: $0.00 AUD.
+https://github.com/edithgiragossian/enterprise-search
 
 ---
 
-## Document Metadata Extraction
-
-Implemented a reproducible metadata enrichment pipeline
-for both normalisation versions of the 1,000-document
-enterprise development corpus.
-
-### Implemented Capabilities
-
-- Title and date candidate extraction
-- Twenty rule-based document classification categories
-- Multi-label document classification
-- Code-aware heading detection
-- Heading line positions
-- BGE tokenizer-based document statistics
-- SHA-256 integrity validation
-- Cross-version consistency checks
-- Deterministic JSONL output
-
-### Results
-
-| Metric | V1 | V2 |
-|---|---:|---:|
-| Documents enriched | 1,000 | 1,000 |
-| Heading coverage | 62.5% | 72.7% |
-| Detected headings | 9,223 | 10,809 |
-| Total tokens | 2,460,327 | 2,428,294 |
-| Processing time (seconds) | 4.49 | 4.39 |
-| Independent validation | Passed | Passed |
-| Reproducibility | Passed | Passed |
-
-Document type candidate coverage: 62.5%.
-
-Documents exceeding the 512-token model limit: 96.1%.
-
-### Reproduce
-
-    python extract_metadata.py
-
-See [METADATA_REPORT.md](METADATA_REPORT.md) for the
-complete metadata extraction report.
-
-### Milestone Status
-
-- [x] Metadata profiling
-- [x] Metadata schema design
-- [x] Metadata extraction implementation
-- [x] Document classification
-- [x] Code-aware heading detection
-- [x] Independent validation
-- [x] Reproducibility testing
-- [x] Token-aware document chunking
-- [x] Enterprise document embedding and indexing
-
-Classification and heading detection remain heuristic.
-Enterprise retrieval quality has not yet been evaluated.
-
-Next milestone: BM25 keyword retrieval.
-
-Additional project expenditure: AUD $0.00.
-
-## Advanced Document Chunking
-
-The project implements three token-aware chunking strategies:
-
-- Fixed-token chunking.
-- Recursive boundary-aware chunking.
-- Structure-aware chunking with section metadata.
-
-### Experimental results
-
-| Strategy | Datasets | Total chunks |
-|---|---:|---:|
-| Fixed-token | 8 | 103713 |
-| Recursive | 4 | 47954 |
-| Structure-aware | 2 | 35846 |
-| Total | 14 | 187513 |
-
-All 187513 experimental chunks passed automated integrity
-validation, including token limits, source preservation,
-metadata checks and globally unique chunk identities.
-
-### Implementation modules
-
-- `chunk_documents.py`
-- `recursive_chunk_documents.py`
-- `structure_chunk_documents.py`
-- `validate_chunks.py`
-
-### Technical report
-
-See [CHUNKING_REPORT.md](CHUNKING_REPORT.md) for experimental
-results, validation, reproduction instructions and limitations.
-
-### Current milestone
-
-- [x] Fixed-token chunking
-- [x] Recursive chunking
-- [x] Structure-aware chunking
-- [x] Automated chunk validation
-- [x] Preprocessing strategy comparison
-- [x] Enterprise embedding generation and indexing
-- [ ] Retrieval-quality evaluation
-
-The initial embedding baseline is `fixed_v2_B.jsonl`,
-containing 11999 chunks from 1000 source documents.
-
-All processing remains local and free of paid API usage.
-
-## Enterprise Embedding and Semantic Retrieval
-
-The enterprise embedding and semantic retrieval
-pipeline has been implemented and functionally tested.
-
-| Metric | Result |
-|---|---:|
-| Indexed documents | 1,000 |
-| Indexed chunks | 11,999 |
-| Vector dimensions | 384 |
-| Embedding pipeline duration | 7.75 min |
-| Overall indexing throughput | 25.79 chunks/sec |
-| Independent validation duration | 5.71 sec |
-| Mean subsequent-query latency | 27.31 ms |
-| Automated semantic search tests | 20/20 passed |
-
-### Implemented Modules
-
-| Module | Responsibility |
-|---|---|
-| embed_documents.py | Embedding generation and persistent indexing |
-| validate_embeddings.py | Independent database integrity validation |
-| test_embedding_recovery.py | Controlled interruption and recovery testing |
-| semantic_search.py | Enterprise semantic retrieval |
-| test_semantic_search.py | Automated retrieval functional testing |
-
-### Completed Capabilities
-
-- [x] Local embedding generation
-- [x] Persistent enterprise vector indexing
-- [x] Deterministic point identities
-- [x] Resumable embedding pipeline
-- [x] Independent database integrity validation
-- [x] Interrupted-run recovery testing
-- [x] Enterprise semantic search
-- [x] Metadata filtering
-- [x] Structured JSON search responses
-- [x] Automated semantic search testing
-
-See [Embedding and Retrieval Report](EMBEDDING_REPORT.md)
-for configuration, benchmark results, validation,
-reproduction instructions and limitations.
-
-Formal retrieval accuracy and production performance
-remain subject to future evaluation.
-
-The next milestone is BM25 keyword retrieval.
-
-
-
-
-## BM25 Keyword Retrieval
-
-The project includes a persistent SQLite-based BM25
-keyword retrieval engine with technical identifier
-tokenisation, metadata filtering, deterministic ranking
-and structured JSON output.
-
-### Implementation Results
-
-| Metric | Result |
-|---|---:|
-| Documents | 1,000 |
-| Indexed chunks | 11,999 |
-| Lexical tokens | 1,742,266 |
-| Vocabulary | 60,985 |
-| Postings | 1,323,106 |
-| Index build duration | 24.64 seconds |
-| Index size | 264.43 MiB |
-| Independent validation | PASSED |
-| Automated tests | 45/45 PASSED |
-
-### Implementation Files
-
-- `keyword_search.py`
-- `validate_keyword_index.py`
-- `test_keyword_search.py`
-- [BM25 implementation report](BM25_REPORT.md)
-
-### Usage
-
-Build or validate the persistent index:
-
-```bash
-python keyword_search.py --build
-```
-
-Run keyword retrieval:
-
-```bash
-python keyword_search.py --query "rollback" --top-k 5
-```
-
-Run independent index validation:
-
-```bash
-python validate_keyword_index.py
-```
-
-Run automated tests:
-
-```bash
-python -m unittest -v test_keyword_search
-```
-
-### Current Retrieval Architecture
-
-Both semantic vector retrieval and BM25 keyword retrieval
-are implemented and independently validated.
-
-The next milestone is hybrid retrieval using Reciprocal
-Rank Fusion, followed by cross-encoder reranking and
-formal retrieval evaluation.
-
-
-
-## Hybrid Retrieval and Comparative Benchmarking
-
-Completed: 26 December 2026
-
-Implemented configurable weighted Reciprocal Rank
-Fusion combining semantic vector retrieval and
-BM25 keyword retrieval.
-
-### Hybrid Retrieval Features
-
-- Configurable RRF smoothing constant and weights
-- Independent candidate retrieval depths
-- Chunk-level candidate deduplication
-- Deterministic fusion ranking
-- Original retrieval score preservation
-- Metadata filtering
-- Source provenance
-- Explicit failure propagation
-- Context-managed resource cleanup
-- JSON command-line output
-- Automated integration testing
-
-### Automated Validation
-
-| Retrieval suite | Passing tests |
-|---|---:|
-| Semantic | 20 |
-| BM25 | 45 |
-| Hybrid | 51 |
-| Combined | 116 |
-
-All hybrid tests passed in 11.553 seconds.
-
-### Comparative Performance
-
-Benchmark configuration:
-
-- 1,000 enterprise documents
-- 11,999 indexed chunks
-- 10 exploratory queries
-- 10 repetitions per query
-- 300 measured searches
-- 15 warm-up searches
-- Local CPU execution
-
-| Engine | Mean (ms) | P95 (ms) | P99 (ms) | QPS |
-|---|---:|---:|---:|---:|
-| Semantic | 26.81 | 30.63 | 31.06 | 37.30 |
-| BM25 | 70.05 | 171.87 | 193.86 | 14.28 |
-| Hybrid | 106.49 | 201.39 | 225.94 | 9.39 |
-
-All three retrieval engines achieved 100% observed
-ranking stability across the benchmark workload.
-
-Hybrid fusion required only 0.373 ms on average.
-
-The complete benchmark finished in 20.34 seconds.
-
-These measurements describe exploratory retrieval
-performance, not formal retrieval accuracy or
-concurrent production serving capacity.
-
-### Usage
-
-Run hybrid retrieval:
-
-    python hybrid_search.py --query "model deployment requirements" --top-k 5
-
-Run automated tests:
-
-    python -m unittest -v test_hybrid_search
-
-Run comparative benchmarking:
-
-    python -u benchmark_hybrid_search.py --repetitions 10 --warmup 5
-
-### Documentation
-
-See [HYBRID_REPORT.md](HYBRID_REPORT.md) for the
-complete architecture, methodology, validation,
-performance results and limitations.
-
-Next milestone: Cross-Encoder Reranking.
-
-
-
----
-
-## Cross-Encoder Reranking
-
-Implemented a locally executed second-stage neural
-reranking pipeline using MiniLM.
-
-### Capabilities
-
-- Hybrid semantic and BM25 candidate retrieval.
-- Weighted reciprocal rank fusion.
-- Cross-encoder relevance scoring.
-- Configurable candidate depth and batch size.
-- Optional relevance threshold filtering.
-- Deterministic ranking and duplicate validation.
-- Original retrieval score preservation.
-- Source metadata and provenance preservation.
-- Token budget management.
-- Pinned model revision and weight verification.
-- Local-only model loading.
-- Structured JSON output.
-- Component-level latency instrumentation.
-
-### Model Configuration
-
-| Parameter | Value |
-|---|---|
-| Model | cross-encoder/ms-marco-MiniLM-L6-v2 |
-| Parameters | 22.7 million |
-| Device | CPU |
-| Maximum sequence length | 512 |
-| Reranking depth | 20 |
-| Batch size | 1 |
-| Final results | 5 |
-| Relevance threshold | Disabled |
-
-### Integrated Retrieval Benchmark
-
-Measured on an Intel iMac using 400 searches
-across four retrieval strategies.
-
-| Strategy | Mean ms | P95 ms | P99 ms |
-|---|---:|---:|---:|
-| Semantic | 26.01 | 30.54 | 31.86 |
-| BM25 | 68.92 | 144.50 | 205.07 |
-| Hybrid | 113.92 | 241.53 | 284.44 |
-| Reranked | 496.72 | 620.61 | 689.98 |
-
-All strategies demonstrated stable rankings
-across ten repeated exploratory queries.
-
-These measurements represent sequential
-retrieval performance, not concurrent
-production throughput or labelled accuracy.
-
-### Automated Validation
-
-| Component | Passed tests |
-|---|---:|
-| Semantic retrieval | 20 |
-| BM25 retrieval | 45 |
-| Hybrid retrieval | 51 |
-| Cross-encoder reranking | 43 |
-| Total | 159 |
-
-All retrieval regression tests passed.
-
-### Usage
-
-```bash
-python reranker.py --query "rollback" --top-k 5
-```
-
-JSON output:
-
-```bash
-python reranker.py --query "rollback" --top-k 5 --json
-```
-
-Metadata filtering:
-
-```bash
-python reranker.py --query "model deployment requirements" --document-type prd
-```
-
-Run regression tests:
-
-```bash
-python -m unittest discover -s . -p "test_reranker.py" -v
-```
-
-Run the integrated benchmark:
-
-```bash
-python benchmark_reranked_search.py --repetitions 10 --warmup 5
-```
-
-### Documentation
-
-See [RERANKING_REPORT.md](RERANKING_REPORT.md)
-for model selection, implementation details,
-CPU benchmarking, regression results,
-performance analysis and known limitations.
-
-### Next Milestone
-
-Local language model integration and
-retrieval-augmented answer generation.
+Built using open-source tools, local AI models,
+reproducible engineering experiments and
+measurable validation.
