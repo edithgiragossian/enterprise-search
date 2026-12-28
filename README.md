@@ -1,4 +1,3 @@
-
 # Enterprise Search & RAG System
 
 A locally executed enterprise search and Retrieval-Augmented
@@ -9,8 +8,9 @@ The project implements a complete document-processing and
 advanced retrieval pipeline, together with a verified local
 language model inference engine.
 
-End-to-end retrieval-augmented answer generation is the
-next development milestone.
+Retrieval and local generation are now connected through a validated
+structured RAG integration. Full orchestration and formal quality
+evaluation remain in progress.
 
 ## Project Highlights
 
@@ -24,15 +24,15 @@ next development milestone.
 | Embedding dimensions | 384 |
 | Retrieval strategies | 4 |
 | Locally executed AI models | 3 |
-| Automated regression tests passed | 253/253 |
+| Automated regression tests passed | 413/413 |
 | Eligible evaluation questions | 61 |
 | Development evaluation questions | 43 |
 | Held-out evaluation questions | 18 |
 | Additional software/API expenditure | AUD $0.00 |
 
-**Current milestone:** Step 24 — Local LLM Integration.
+**Current milestone:** Step 25.5 — Structured RAG integration (intermediate checkpoint).
 
-**Next milestone:** Step 25 — Retrieval-Augmented Generation.
+**Next milestone:** Step 25.6 — Complete RAG orchestration.
 
 **Last updated:** 28 December 2026.
 
@@ -130,7 +130,7 @@ be executed independently.
 The local language model engine is implemented,
 independently tested and benchmarked.
 
-### 2.4 Planned End-to-End RAG Architecture
+### 2.4 Current RAG Integration Architecture
 
     User Question
           |
@@ -147,13 +147,16 @@ independently tested and benchmarked.
     Token-Budget-Aware Context Construction
           |
           v
-    Local Language Model
-          |
-          v
+    Grammar-Constrained Local Language Model
+      |
+      v
+    Structured Claim and Reference Validation
+      |
+      v
     Grounded Answer and Source Citations
 
-The connection between retrieval and generation
-remains the next implementation milestone.
+The connection between retrieval and generation has been exercised
+with real enterprise evidence. Full reusable orchestration remains pending.
 
 ## 3. Technology Stack
 
@@ -776,6 +779,8 @@ Model weights are excluded from Git.
 - Oversized request rejection.
 - Configurable generation parameters.
 - Structured response validation.
+- Optional grammar-constrained JSON schema generation.
+- Independent structured output validation.
 - Token accounting.
 - Generation latency instrumentation.
 - Effective completion throughput measurement.
@@ -886,7 +891,7 @@ Initial RAG integration settings:
 | Reranking candidate depth | 20 |
 | Evidence chunks for consideration | 5 |
 | Target total input prompt | 1024-1536 tokens |
-| Maximum generated tokens | 128 |
+| Maximum generated tokens (structured RAG experiment) | 256 |
 | Context window | 4096 |
 
 These settings require formal evaluation
@@ -894,24 +899,51 @@ before final configuration selection.
 
 See [LOCAL_LLM_REPORT.md](LOCAL_LLM_REPORT.md).
 
+### 15.6 Structured RAG Integration (Step 25.5)
+
+The RAG context builder validates ranked evidence, removes duplicate and
+contained passages, accounts for overlaps and backfills rejected candidates.
+Exact local-model token counts enforce a 1,536-token prompt limit and a
+4,096-token runtime context window. Up to five passages are selected.
+
+The structured generation experiment reserves 256 completion tokens.
+The response schema contains claims with evidence references and an
+insufficient-evidence flag. References are restricted to selected labels;
+validated references are formatted as citations by the application.
+Schema compliance does not establish semantic support.
+
+| Diagnostic experiment | Selected passages | RAG processing latency | Citation support |
+|---|---:|---:|---:|
+| Broad deployment question | 4 | 7.22 s | Observed claim supported; incomplete answer |
+| Targeted rollback question | 5 | 8.73 s | 0/3 references supported |
+| Targeted rollback, isolated evidence | 1 | 3.80 s | 1/1 reference supported |
+
+The isolated experiment reduced observed processing latency by about 56.4%.
+Both rollback answers omitted the contractual exception to the 30-day
+minimum. Multiple-passage retrieval remains the default to preserve
+multi-document reasoning capability. These individual experiments exclude
+retrieval and model initialisation from RAG processing latency and are not
+representative accuracy or tail-latency benchmarks.
+
+See [RAG_REPORT.md](RAG_REPORT.md) for detailed results and limitations.
+
 ## 16. Automated Testing and Validation
 
 ### 16.1 Regression Test Results
 
-| Component | Passed tests | Execution time |
-|---|---:|---:|
-| Semantic retrieval | 20/20 | 4.862 sec |
-| BM25 retrieval | 45/45 | 8.974 sec |
-| Hybrid retrieval | 51/51 | 10.665 sec |
-| Cross-encoder reranking | 43/43 | 7.303 sec |
-| Local LLM inference | 94/94 | 17.706 sec |
-| Total | 253/253 | 49.510 sec |
+| Component | Passed tests |
+|---|---:|
+| Semantic retrieval | 20/20 |
+| BM25 retrieval | 45/45 |
+| Hybrid retrieval | 51/51 |
+| Cross-encoder reranking | 43/43 |
+| Local LLM inference | 110/110 |
+| RAG engine | 144/144 |
+| Total | 413/413 |
 
-All five regression suites passed after
-installation of the local LLM runtime.
-
-The combined execution time is the sum
-of the reported suite durations.
+Combined regression run: 52.008 seconds, zero failures and zero errors.
+The previous checkpoint contained 253 tests; 160 tests were added.
+Passing tests does not establish factual answer accuracy.
 
 ### 16.2 Additional Validation
 
@@ -930,12 +962,13 @@ of the reported suite durations.
 - Dependency health verification.
 
 These validation procedures are additional
-to the five counted regression suites.
+to the six counted regression suites.
 
 Test counts are not a measurement of
 source-code coverage percentage.
 
-End-to-end RAG testing remains future work.
+Real enterprise integration experiments have been completed; comprehensive
+labelled end-to-end evaluation remains future work.
 
 ## 17. Project Structure
 
@@ -983,6 +1016,9 @@ End-to-end RAG testing remains future work.
     |-- test_local_llm.py
     |-- benchmark_local_llm.py
     |
+    |-- rag_engine.py
+    |-- test_rag_engine.py
+    |
     |-- README.md
     |-- requirements.txt
     |-- .gitignore
@@ -997,6 +1033,7 @@ End-to-end RAG testing remains future work.
     |-- HYBRID_REPORT.md
     |-- RERANKING_REPORT.md
     |-- LOCAL_LLM_REPORT.md
+    |-- RAG_REPORT.md
     |
     |-- data/
     |   |-- raw/
@@ -1215,7 +1252,7 @@ with the virtual environment activated.
 
     python local_llm.py --prompt "Explain enterprise search." --max-new-tokens 128
 
-### 19.8 Structured Local Generation
+### 19.8 Local Generation with JSON Response Metadata
 
     python local_llm.py --prompt "Explain enterprise search." --max-new-tokens 128 --json
 
@@ -1228,8 +1265,26 @@ with the virtual environment activated.
 The original prototype uses a separate
 five-document collection.
 
-The enterprise retrieval and local generation
-commands currently operate independently.
+The independent commands remain available. The following integration
+example connects retrieval to structured generation.
+
+### 19.10 Structured RAG integration example
+
+```python
+import json
+from reranker import RerankedSearchEngine
+from local_llm import LocalLLMEngine
+from rag_engine import generate_structured_answer
+
+question = "What are the model deployment requirements?"
+with RerankedSearchEngine() as retriever:
+    retrieval = retriever.search(question, top_k=20)
+with LocalLLMEngine() as llm:
+    result = generate_structured_answer(question, retrieval["results"], llm)
+print(json.dumps(result, indent=2, ensure_ascii=False))
+```
+
+This is an intermediate integration example, not a production API.
 
 ## 20. Running Automated Tests
 
@@ -1252,6 +1307,14 @@ commands currently operate independently.
 ### Local Language Model
 
     python -m unittest discover -s . -p "test_local_llm.py" -v
+
+### RAG Engine
+
+    python -m unittest discover -s . -p "test_rag_engine.py" -v
+
+### Combined Regression
+
+    python -m unittest discover -s . -p "test_*.py" -v
 
 ### Dependency Health
 
@@ -1380,6 +1443,7 @@ establish enterprise security or compliance.
 | [HYBRID_REPORT.md](HYBRID_REPORT.md) | Weighted RRF and comparative benchmarking |
 | [RERANKING_REPORT.md](RERANKING_REPORT.md) | Neural reranking and performance analysis |
 | [LOCAL_LLM_REPORT.md](LOCAL_LLM_REPORT.md) | Local inference, testing and generation benchmarks |
+| [RAG_REPORT.md](RAG_REPORT.md) | Structured RAG integration, experiments and limitations |
 
 The technical reports preserve detailed
 methodology, experimental measurements,
@@ -1456,12 +1520,14 @@ documented in LOCAL_LLM_REPORT.md.
 
 ### Evaluation and Deployment
 
-- End-to-end RAG orchestration is not yet implemented.
-- Citation generation and validation remain future work.
+- Full reusable RAG orchestration remains incomplete.
+- Citation label validation is implemented; semantic citation verification remains pending.
+- Answer completeness and preservation of contractual qualifications remain unresolved.
+- Competing evidence may impair citation attribution.
 - Formal factuality evaluation remains future work.
 - Benchmark tail-latency estimates are exploratory.
 - Production-level concurrent load testing is incomplete.
-- Combined retrieval and generation memory is not benchmarked.
+- Combined retrieval and generation memory has not been systematically benchmarked.
 - Source-code coverage percentage is not measured.
 - API, frontend and monitoring are not yet implemented.
 
@@ -1502,7 +1568,7 @@ reserved for the evaluation phase.
 Status: In progress.
 
 - [x] Step 24: Local LLM implementation and validation
-- [ ] Step 25: Retrieval-augmented answer generation
+- [ ] Step 25: Retrieval-augmented answer generation (Steps 25.1–25.5 implemented; orchestration pending)
 - [ ] Step 26: Source citations
 
 ### Phase 4 — Evaluation and Performance
@@ -1571,15 +1637,14 @@ Four retrieval strategies are implemented:
 A verified local language model inference engine
 is also implemented and independently benchmarked.
 
-The current implementation has passed 253 automated
-regression tests across retrieval and generation.
+The current implementation has passed 413 automated regression tests
+across retrieval, generation and RAG integration.
 
-The next milestone connects these components
-into an end-to-end retrieval-augmented generation
-pipeline with explicit evidence selection and
-context-window management.
+Structured retrieval-augmented generation is integrated and has been
+exercised with real enterprise evidence. Full reusable orchestration
+and formal quality evaluation are the next priorities.
 
-Formal quality evaluation, source citations,
+Formal quality evaluation, semantic citation verification,
 application development and deployment remain
 subsequent milestones.
 

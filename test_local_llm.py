@@ -1229,5 +1229,158 @@ class TestRealModelIntegration(unittest.TestCase):
         self.assertGreater(memory, 0)
 
 
+import json
+
+
+def structured_schema():
+    return {
+        'type': 'object',
+        'properties': {
+            'claims': {'type': 'array', 'maxItems': 5, 'items': {
+                'type': 'object', 'properties': {
+                    'text': {'type': 'string'},
+                    'references': {'type': 'array', 'minItems': 1,
+                                   'items': {'type': 'string', 'enum': ['E1', 'E2']}}
+                }, 'required': ['text', 'references'], 'additionalProperties': False}},
+            'insufficient_evidence': {'type': 'boolean'}},
+        'required': ['claims', 'insufficient_evidence'], 'additionalProperties': False}
+
+
+def structured_answer():
+    return {'claims': [{'text': 'Expense claims must be submitted within 30 days.',
+                        'references': ['E1']}], 'insufficient_evidence': False}
+
+
+class TestStructuredValidation(unittest.TestCase):
+    def test_schema_roundtrip(self):
+        schema = structured_schema()
+        self.assertEqual(json.loads(local_llm.prepare_json_schema(schema)), schema)
+
+    def test_invalid_schema(self):
+        for schema in ([], {}, {'type': 'string'}, {'type': 'number'},
+                       {'type': 'object', 'properties': {}, 'required': []}):
+            with self.subTest(schema=schema), self.assertRaises(ValueError):
+                local_llm.prepare_json_schema(schema)
+
+    def test_invalid_schema_constraints(self):
+        for change in ('extra', 'required', 'enum', 'bounds', 'keyword'):
+            schema = structured_schema()
+            claims = schema['properties']['claims']
+            if change == 'extra': schema['additionalProperties'] = True
+            if change == 'required': schema['required'] = ['claims']
+            if change == 'enum': claims['items']['properties']['references']['items']['enum'] = ['E1', 'E1']
+            if change == 'bounds': claims['minItems'] = 6
+            if change == 'keyword': claims['uniqueItems'] = True
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                local_llm.prepare_json_schema(schema)
+
+    def test_valid_output(self):
+        self.assertEqual(local_llm.parse_structured_output(json.dumps(structured_answer()), structured_schema()), structured_answer())
+
+    def test_empty_claims(self):
+        value = {'claims': [], 'insufficient_evidence': True}
+        self.assertEqual(local_llm.parse_structured_output(json.dumps(value), structured_schema()), value)
+
+    def test_invalid_json(self):
+        for text in ('{', '{} trailing', 'null', '[]', '{"claims": [], "claims": [], "insufficient_evidence": true}', '{"claims": [], "insufficient_evidence": NaN}'):
+            with self.subTest(text=text), self.assertRaises(local_llm.StructuredGenerationError):
+                local_llm.parse_structured_output(text, structured_schema())
+
+    def test_invalid_claims(self):
+        for change in ('reference', 'empty', 'extra', 'missing', 'boolean', 'text', 'too_many'):
+            value = structured_answer()
+            claim = value['claims'][0]
+            if change == 'reference': claim['references'] = ['E99']
+            if change == 'empty': claim['references'] = []
+            if change == 'extra': claim['extra'] = True
+            if change == 'missing': del claim['text']
+            if change == 'boolean': value['insufficient_evidence'] = 0
+            if change == 'text': claim['text'] = 30
+            if change == 'too_many': value['claims'] *= 6
+            with self.subTest(change=change), self.assertRaises(local_llm.StructuredGenerationError):
+                local_llm.parse_structured_output(json.dumps(value), structured_schema())
+
+
+class TestStructuredMockedGeneration(unittest.TestCase):
+    setUp = TestMockedGeneration.setUp
+
+    def set_answer(self, text, finish='stop'):
+        self.model.create_completion.return_value['choices'][0].update(text=text, finish_reason=finish)
+
+    def test_grammar_forwarded(self):
+        self.set_answer(json.dumps(structured_answer()))
+        with patch.object(local_llm.llama_cpp.LlamaGrammar, 'from_json_schema', return_value=MagicMock()) as compile_grammar:
+            result = self.engine.generate('Question', json_schema=structured_schema())
+            self.assertIs(self.model.create_completion.call_args.kwargs['grammar'], compile_grammar.return_value)
+            self.assertEqual(json.loads(compile_grammar.call_args.args[0]), structured_schema())
+        self.assertEqual(result['structured_output'], structured_answer())
+        self.assertEqual(result['output_format'], 'json_schema')
+        self.assertEqual(json.loads(result['answer']), result['structured_output'])
+
+    def test_invalid_schema_before_inference(self):
+        with self.assertRaises(ValueError):
+            self.engine.generate('Question', json_schema={})
+        self.model.create_completion.assert_not_called()
+
+    def test_grammar_compilation_failure(self):
+        with patch.object(local_llm.llama_cpp.LlamaGrammar, 'from_json_schema', side_effect=RuntimeError('failure')):
+            with self.assertRaises(local_llm.StructuredGenerationError):
+                self.engine.generate('Question', json_schema=structured_schema())
+        self.model.create_completion.assert_not_called()
+
+    def test_invalid_output_rejected(self):
+        for text in ('{', json.dumps({'claims': [], 'insufficient_evidence': 'false'})):
+            self.set_answer(text)
+            with self.subTest(text=text), self.assertRaises(local_llm.StructuredGenerationError):
+                self.engine.generate('Question', json_schema=structured_schema())
+
+    def test_truncation_rejected_even_if_json_valid(self):
+        self.set_answer(json.dumps(structured_answer()), 'length')
+        with self.assertRaises(local_llm.StructuredGenerationError):
+            self.engine.generate('Question', config=GenerationConfig(max_new_tokens=5), json_schema=structured_schema())
+
+    def test_context_overflow(self):
+        with self.assertRaises(ContextWindowError):
+            self.engine.generate('Question', config=GenerationConfig(max_new_tokens=4096), json_schema=structured_schema())
+        self.model.create_completion.assert_not_called()
+
+    def test_text_mode_after_structured_mode(self):
+        self.set_answer(json.dumps(structured_answer()))
+        self.engine.generate('Question', json_schema=structured_schema())
+        self.set_answer('Plain text.')
+        result = self.engine.generate('Question')
+        self.assertEqual(result['answer'], 'Plain text.')
+        self.assertIsNone(self.model.create_completion.call_args.kwargs.get('grammar'))
+        self.assertNotIn('structured_output', result)
+
+
+class TestStructuredRealModel(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.engine = LocalLLMEngine()
+        cls.addClassCleanup(cls.engine.close)
+
+    def test_grounded_structured_generation(self):
+        schema = structured_schema()
+        schema['properties']['claims']['items']['properties']['references']['items']['enum'] = ['E1']
+        result = self.engine.generate(
+            'Question: When must expense claims be submitted?\nEvidence E1: Expense claims must be submitted within 30 days.',
+            system_prompt='Answer using only the supplied evidence. Return a JSON object containing claims and insufficient_evidence. Each claim must contain text and references. Use E1 as the reference. Do not invent information.',
+            config=GenerationConfig(max_new_tokens=256), json_schema=schema)
+        value = result['structured_output']
+        self.assertEqual(json.loads(result['answer']), value)
+        self.assertFalse(value['insufficient_evidence'])
+        self.assertTrue(value['claims'])
+        self.assertRegex(' '.join(c['text'] for c in value['claims']), r'\b30\s+days\b')
+        for claim in value['claims']:
+            self.assertEqual(set(claim['references']), {'E1'})
+        self.assertEqual(result['finish_reason'], 'stop')
+        self.assertFalse(result['reached_generation_limit'])
+
+    def test_real_truncation_rejected(self):
+        with self.assertRaises(local_llm.StructuredGenerationError):
+            self.engine.generate('Return claims about expense policies.', config=GenerationConfig(max_new_tokens=1), json_schema=structured_schema())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

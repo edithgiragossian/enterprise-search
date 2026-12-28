@@ -292,6 +292,93 @@ class GenerationConfig:
         )
 
 
+class StructuredGenerationError(GenerationError):
+    """Raised when constrained output cannot be accepted."""
+
+
+def prepare_json_schema(schema: dict[str, Any]) -> str:
+    """Accept a bounded, deliberately restricted JSON schema subset."""
+    def check(node, depth=0):
+        if depth > 12 or not isinstance(node, dict):
+            raise ValueError("Invalid or excessively nested JSON schema.")
+        kind = node.get("type")
+        allowed = {
+            "object": {"type", "properties", "required", "additionalProperties"},
+            "array": {"type", "items", "minItems", "maxItems"},
+            "string": {"type", "enum"},
+            "boolean": {"type"},
+        }
+        if not isinstance(kind, str) or kind not in allowed or set(node) - allowed[kind]:
+            raise ValueError("Unsupported JSON schema type or keyword.")
+        if kind == "object":
+            props = node.get("properties")
+            required = node.get("required")
+            if (not isinstance(props, dict) or not props or len(props) > 32
+                or not all(isinstance(k, str) and k for k in props)
+                or not isinstance(required, list)
+                or not all(isinstance(k, str) for k in required)
+                or len(required) != len(props) or set(required) != set(props)
+                or node.get("additionalProperties") is not False):
+                raise ValueError("Objects require all declared properties and no extras.")
+            for child in props.values():
+                check(child, depth + 1)
+        elif kind == "array":
+            low = validate_integer("minItems", node.get("minItems", 0), 0, 100)
+            validate_integer("maxItems", node.get("maxItems", 100), low, 100)
+            check(node.get("items"), depth + 1)
+        elif kind == "string" and "enum" in node:
+            values = node["enum"]
+            if (not isinstance(values, list) or not values or len(values) > 100
+                or not all(isinstance(v, str) for v in values)
+                or len(set(values)) != len(values)):
+                raise ValueError("Invalid string enum.")
+    check(schema)
+    if schema["type"] != "object":
+        raise ValueError("Structured output requires a root object.")
+    encoded = json.dumps(schema, ensure_ascii=True, allow_nan=False)
+    if len(encoded) > 32768:
+        raise ValueError("JSON schema exceeds size limit.")
+    return encoded
+
+
+def parse_structured_output(answer: str, schema: dict[str, Any]) -> dict[str, Any]:
+    """Independently validate the supported schema subset after decoding."""
+    def unique_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate JSON property.")
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ValueError("Nonstandard JSON constant.")
+
+    def check(value, node):
+        kind = node["type"]
+        if kind == "object":
+            if not isinstance(value, dict) or set(value) != set(node["properties"]):
+                raise ValueError("Unexpected object properties.")
+            for key, child in node["properties"].items():
+                check(value[key], child)
+        elif kind == "array":
+            if not isinstance(value, list) or not node.get("minItems", 0) <= len(value) <= node.get("maxItems", 100):
+                raise ValueError("Invalid array or array length.")
+            for item in value:
+                check(item, node["items"])
+        elif kind == "string":
+            if not isinstance(value, str) or ("enum" in node and value not in node["enum"]):
+                raise ValueError("Invalid string or enum value.")
+        elif kind == "boolean" and type(value) is not bool:
+            raise ValueError("Expected boolean.")
+    try:
+        value = json.loads(answer, object_pairs_hook=unique_pairs, parse_constant=reject_constant)
+        check(value, schema)
+        return value
+    except (ValueError, RecursionError) as exc:
+        raise StructuredGenerationError(f"Invalid structured output: {exc}") from exc
+
+
 class LocalLLMEngine:
 
     def __init__(
@@ -562,6 +649,8 @@ class LocalLLMEngine:
         prompt: str,
         system_prompt: str = DEFAULT_SYSTEM_PROMPT,
         config: GenerationConfig | None = None,
+        *,
+        json_schema: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
 
         if config is None:
@@ -602,7 +691,21 @@ class LocalLLMEngine:
                     f"{self.context_size} tokens."
                 )
 
+            schema_text = prepare_json_schema(json_schema) if json_schema is not None else None
+
             try:
+
+                completion_options = {}
+                schema_snapshot = None
+                if json_schema is not None:
+                    encoded_schema = schema_text
+                    schema_snapshot = json.loads(encoded_schema)
+                    try:
+                        completion_options["grammar"] = llama_cpp.LlamaGrammar.from_json_schema(
+                            encoded_schema, verbose=False
+                        )
+                    except Exception as exc:
+                        raise StructuredGenerationError("Unable to compile JSON grammar.") from exc
 
                 self._model.reset()
 
@@ -622,6 +725,7 @@ class LocalLLMEngine:
                     ],
                     echo=False,
                     stream=False,
+                    **completion_options,
                 )
 
                 generation_seconds = (
@@ -704,11 +808,17 @@ class LocalLLMEngine:
                         f"Unexpected finish reason: {finish_reason}"
                     )
 
+                structured_output = None
+                if schema_snapshot is not None:
+                    if finish_reason != "stop":
+                        raise StructuredGenerationError("Structured generation reached its token limit.")
+                    structured_output = parse_structured_output(answer, schema_snapshot)
+
                 total_ms = (
                     time.perf_counter() - total_start
                 ) * 1000
 
-                return {
+                result = {
                     "answer": answer,
                     "model": {
                         "name": MODEL_NAME,
@@ -752,6 +862,11 @@ class LocalLLMEngine:
                         peak_process_memory_mib()
                     ),
                 }
+
+                if schema_snapshot is not None:
+                    result["structured_output"] = structured_output
+                    result["output_format"] = "json_schema"
+                return result
 
             except LocalLLMError:
                 raise
