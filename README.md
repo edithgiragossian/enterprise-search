@@ -29,7 +29,9 @@ with a privacy-preserving process-local monitoring dashboard.
 | Embedding dimensions | 384 |
 | Retrieval strategies | 4 |
 | Locally executed AI models | 3 core + 1 experimental NLI |
-| Automated regression tests passed | 497/497 |
+| Automated regression tests passed | 510/510 |
+| Local deployment preflight tests | 13/13 |
+| Real local deployment verification | Passed |
 | Monitoring backend and client tests passed | 19/19 |
 | Real monitoring HTTP smoke test | Passed |
 | Streamlit interaction tests passed | 9/9 |
@@ -46,9 +48,9 @@ with a privacy-preserving process-local monitoring dashboard.
 | Held-out evaluation questions | 18 |
 | Additional software/API expenditure | AUD $0.00 |
 
-**Current milestone:** Step 33 — Monitoring and observability (checkpoint 19).
+**Current milestone:** Step 34 — Prepared local deployment (checkpoint 20).
 
-**Next milestone:** Step 34 — Local deployment; factuality and held-out evaluation remain pending.
+**Next milestone:** Final evaluation, architecture documentation and portfolio preparation.
 
 **Last updated:** 29 December 2026.
 
@@ -203,7 +205,7 @@ FastAPI 0.141.1 and Uvicorn 0.52.1 provide the local application service.
 Streamlit 1.66.1 provides the local frontend in a separate virtual
 environment with its own frozen dependencies. The monitoring collector uses
 the existing API and Python standard library, with no new dependencies.
-Deployment hardening remains a subsequent milestone.
+Prepared local deployment is verified; production deployment hardening remains a subsequent milestone.
 
 ## 4. Enterprise Dataset Engineering
 
@@ -985,11 +987,12 @@ defaults remain unchanged. See [CITATION_AUDIT_REPORT.md](CITATION_AUDIT_REPORT.
 | Frontend HTTP client | 15/15 |
 | Service monitoring | 15/15 |
 | Monitoring client | 4/4 |
-| Total | 497/497 |
+| Local deployment preflight | 13/13 |
+| Total | 510/510 |
 
-The checkpoint-19 combined regression run passed 497 tests without
+The checkpoint-20 combined regression run passed 510 tests without
 failures or errors. Separately, 37 evaluator and advisory audit unit tests
-and nine Streamlit interaction tests passed (543 distinct automated tests).
+and nine Streamlit interaction tests passed (556 distinct automated tests).
 The real-model API and real loopback HTTP smoke tests passed separately.
 Checkpoint preparation reruns the full suite and the evaluator tests.
 Passing tests does not establish factual answer accuracy.
@@ -1011,7 +1014,7 @@ Passing tests does not establish factual answer accuracy.
 - Dependency health verification.
 
 These validation procedures are additional
-to the eleven counted regression suites.
+to the twelve counted regression suites.
 
 Test counts are not a measurement of
 source-code coverage percentage.
@@ -1083,6 +1086,9 @@ semantic factuality and held-out evaluation remain future work.
     |-- run_enterprise_app.py
     |-- service_monitor.py
     |-- test_service_monitor.py
+    |-- local_deploy.py
+    |-- test_local_deploy.py
+    |-- start_enterprise.command
     |-- test_monitoring_client.py
     |-- monitoring_ui_tests.py
     |-- .streamlit/config.toml
@@ -1108,6 +1114,7 @@ semantic factuality and held-out evaluation remain future work.
     |-- API_REPORT.md
     |-- FRONTEND_REPORT.md
     |-- MONITORING_REPORT.md
+    |-- DEPLOYMENT_REPORT.md
     |
     |-- data/
     |   |-- raw/
@@ -1402,6 +1409,24 @@ latency percentiles, engine health and peak backend memory.
 See [FRONTEND_REPORT.md](FRONTEND_REPORT.md) and
 [MONITORING_REPORT.md](MONITORING_REPORT.md).
 
+### Prepared local deployment
+
+On Intel macOS with the project environments, indexes and models prepared,
+double-click the executable start_enterprise.command in Finder or run:
+
+    .venv/bin/python local_deploy.py launch
+
+No manual environment activation is needed for this launcher. Available commands:
+
+    .venv/bin/python local_deploy.py doctor
+    .venv/bin/python local_deploy.py status
+    .venv/bin/python local_deploy.py verify
+
+Doctor checks both dependency locks, pinned model checksum and loopback
+configuration without installing packages. Verify additionally starts, tests
+and stops both real local servers. The launcher refuses occupied ports.
+See [DEPLOYMENT_REPORT.md](DEPLOYMENT_REPORT.md) for scope, recovery and limitations.
+
 ## 20. Running Automated Tests
 
 ### Semantic Retrieval
@@ -1455,6 +1480,11 @@ See [FRONTEND_REPORT.md](FRONTEND_REPORT.md) and
     python -m unittest test_service_monitor test_monitoring_client -v
     data/environment/streamlit_venv/bin/python -m unittest monitoring_ui_tests -v
     python run_enterprise_app.py --verify-only
+
+### Deployment preflight
+
+    python -m unittest test_local_deploy -v
+    python local_deploy.py verify
 
 ### Combined Regression
 
@@ -1593,6 +1623,7 @@ establish enterprise security or compliance.
 | [API_REPORT.md](API_REPORT.md) | Local service routes, resource lifecycle, API tests and limitations |
 | [FRONTEND_REPORT.md](FRONTEND_REPORT.md) | Streamlit application, isolated environment, client/UI and network smoke tests |
 | [MONITORING_REPORT.md](MONITORING_REPORT.md) | Request accounting, privacy boundaries, latency windows and local monitoring smoke |
+| [DEPLOYMENT_REPORT.md](DEPLOYMENT_REPORT.md) | Reproducible preflight, local launcher, real deployment verification and operational boundaries |
 
 The technical reports preserve detailed
 methodology, experimental measurements,
@@ -1678,7 +1709,7 @@ documented in LOCAL_LLM_REPORT.md.
 - Production-level concurrent load testing is incomplete.
 - Combined retrieval and generation memory has not been systematically benchmarked.
 - Source-code coverage percentage is not measured.
-- The loopback API, Streamlit frontend and process-local monitoring are implemented and smoke-tested; production deployment remains pending.
+- The loopback API, Streamlit frontend, monitoring and prepared local deployment are verified. Fresh-clone and public/production deployment remain unvalidated.
 - Monitoring counters reset on restart and are not a distributed metrics service; small latency samples are exploratory.
 - API concurrency is deliberately restricted to one active inference; authentication and access control are not implemented.
 
@@ -1742,7 +1773,7 @@ Status: In progress.
 - [x] Step 31: FastAPI backend (local service and real-model smoke test)
 - [x] Step 32: Streamlit frontend (isolated environment, client/UI tests and loopback HTTP smoke)
 - [x] Step 33: Monitoring and observability (process-local metrics and dashboard)
-- [ ] Step 34: Local deployment
+- [x] Step 34: Local deployment (prepared Intel macOS installation; preflight and real smoke)
 - [ ] Step 35: Final architecture documentation
 - [ ] Step 36: Portfolio and interview preparation
 
@@ -1788,10 +1819,10 @@ Four retrieval strategies are implemented:
 A verified local language model inference engine
 is also implemented and independently benchmarked.
 
-The current implementation has passed 497 automated regression tests
+The current implementation has passed 510 automated regression tests
 across retrieval, generation, RAG integration, orchestration, API,
-frontend and monitoring contracts, plus 37 evaluator/audit tests and nine
-Streamlit interaction tests: 543 distinct automated tests.
+frontend, monitoring and deployment contracts, plus 37 evaluator/audit
+tests and nine Streamlit interaction tests: 556 distinct automated tests.
 
 Structured retrieval-augmented generation is integrated and has been
 exercised with real enterprise evidence. Reusable orchestration and
@@ -1799,7 +1830,9 @@ automated development evaluation are implemented, with an advisory
 claim-level evidence audit. Independent factuality review and frozen
 held-out evaluation remain pending. The local FastAPI service and Streamlit
 frontend and monitoring dashboard have passed real loopback HTTP smoke
-and automated UI checks; local deployment is next.
+and automated UI checks. The prepared Intel macOS deployment has passed
+preflight and real end-to-end verification. Final evaluation and
+architecture documentation are next.
 
 Held-out evaluation, semantic citation verification and deployment
 hardening remain subsequent milestones.
