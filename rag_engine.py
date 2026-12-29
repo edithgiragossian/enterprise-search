@@ -926,3 +926,134 @@ def generate_structured_answer(question, candidates, llm, config=None):
     return {"answer": answer, "structured_output": output, "context": context,
             "generation": generation, "generation_skipped": not evidence,
             "latency_ms": (time.perf_counter() - started) * 1000}
+
+# Unified orchestration. Existing standalone APIs remain unchanged.
+from contextlib import ExitStack
+from threading import RLock
+
+
+class RAGRetrievalError(RAGError):
+    """Raised when retrieval fails or returns an invalid response."""
+
+
+class RAGInitialisationError(RAGError):
+    """Raised when the engine cannot initialise its components."""
+
+
+class RAGEngine:
+    """Own and reuse retrieval and generation resources across questions.
+
+    Optional factories must return context managers implementing the existing
+    retrieval and LLM interfaces. Requests are serialised within this engine.
+    """
+
+    def __init__(self, config=None, *, retrieval_factory=None, llm_factory=None):
+        started = time.perf_counter()
+        if config is None:
+            base = RAGConfig()
+            config = replace(base, generation=replace(base.generation, max_new_tokens=256))
+        if not isinstance(config, RAGConfig):
+            raise ValueError("config must be a RAGConfig instance.")
+        self.config = config
+        self._lock = RLock()
+        self._resources = ExitStack()
+        self._closed = True
+        try:
+            if retrieval_factory is None:
+                from reranker import RerankedSearchEngine
+                retrieval_factory = RerankedSearchEngine
+            if llm_factory is None:
+                from local_llm import LocalLLMEngine
+                llm_factory = LocalLLMEngine
+            self.retrieval_engine = self._resources.enter_context(retrieval_factory(
+                candidate_depth=config.candidate_depth,
+                batch_size=config.reranker_batch_size,
+                semantic_depth=config.semantic_depth,
+                keyword_depth=config.keyword_depth,
+            ))
+            self.llm = self._resources.enter_context(llm_factory(
+                context_size=config.context_size,
+                cpu_threads=config.cpu_threads,
+                batch_size=config.llm_batch_size,
+                gpu_layers=0,
+            ))
+        except BaseException as exc:
+            self._resources.close()
+            if not isinstance(exc, Exception):
+                raise
+            raise RAGInitialisationError("Unable to initialise RAG components.") from exc
+        self._closed = False
+        self.initialisation_ms = (time.perf_counter() - started) * 1000
+
+    def __enter__(self):
+        with self._lock:
+            if self._closed:
+                raise RAGError("RAG engine is closed.")
+            return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.close()
+        return False
+
+    def close(self):
+        """Release owned resources once, in reverse initialisation order."""
+        with self._lock:
+            if not self._closed:
+                self._closed = True
+                self._resources.close()
+
+    def answer(self, question, *, document_type=None, document_id=None):
+        """Retrieve ranked evidence and return a structured grounded response."""
+        with self._lock:
+            if self._closed:
+                raise RAGError("RAG engine is closed.")
+            started = time.perf_counter()
+            question = validate_question(question)
+            for name, value in (("document_type", document_type), ("document_id", document_id)):
+                if value is not None and (not isinstance(value, str) or not value.strip()):
+                    raise ValueError(f"{name} must be a non-empty string or None.")
+            retrieval_started = time.perf_counter()
+            try:
+                retrieval = self.retrieval_engine.search(
+                    question, top_k=self.config.candidate_depth,
+                    document_type=document_type, document_id=document_id,
+                    score_threshold=self.config.score_threshold,
+                )
+            except ValueError:
+                raise
+            except Exception as exc:
+                raise RAGRetrievalError("RAG retrieval failed.") from exc
+            if not isinstance(retrieval, dict):
+                raise RAGRetrievalError("Invalid retrieval response.")
+            candidates = retrieval.get("results")
+            count = retrieval.get("result_count")
+            if (not isinstance(candidates, list) or type(count) is not int
+                    or count != len(candidates) or count > self.config.candidate_depth):
+                raise RAGRetrievalError("Invalid retrieval candidate accounting.")
+            retrieval_ms = (time.perf_counter() - retrieval_started) * 1000
+            generation_started = time.perf_counter()
+            result = generate_structured_answer(question, candidates, self.llm, self.config)
+            context_generation_ms = (time.perf_counter() - generation_started) * 1000
+            evidence = result["context"]["selected_evidence"]
+            referenced = {ref for claim in result["structured_output"]["claims"]
+                          for ref in claim["references"]}
+            sources = [{key: deepcopy(item[key]) for key in (
+                "evidence_reference", "document_id", "chunk_id", "title", "source",
+                "file_path", "character_start", "character_end", "retrieval_rank",
+            )} for item in evidence if item["evidence_reference"] in referenced]
+            generation = result["generation"]
+            return {
+                **result,
+                "question": question,
+                "retrieval_strategy": "hybrid_cross_encoder",
+                "insufficient_evidence": result["structured_output"]["insufficient_evidence"],
+                "sources": sources,
+                "retrieval": retrieval,
+                "latency_ms": {
+                    "retrieval": retrieval_ms,
+                    "context_construction": result["context"]["statistics"]["latency_ms"],
+                    "context_and_generation": context_generation_ms,
+                    "model_generation": generation["latency_ms"]["generation"] if generation else 0.0,
+                    "total": (time.perf_counter() - started) * 1000,
+                },
+            }

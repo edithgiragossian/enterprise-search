@@ -9,7 +9,8 @@ advanced retrieval pipeline, together with a verified local
 language model inference engine.
 
 Retrieval and local generation are now connected through a validated
-structured RAG integration. Full orchestration and formal quality
+structured RAG integration, reusable orchestration and a development-only
+evaluation pipeline. Semantic citation verification and final held-out
 evaluation remain in progress.
 
 ## Project Highlights
@@ -24,17 +25,20 @@ evaluation remain in progress.
 | Embedding dimensions | 384 |
 | Retrieval strategies | 4 |
 | Locally executed AI models | 3 |
-| Automated regression tests passed | 413/413 |
+| Automated regression tests passed | 445/445 |
+| Evaluator unit tests passed | 12/12 |
+| Development retrieval hit rate (top 20 chunks, document-level) | 93.0% |
+| Development baseline valid structured outputs | 41/43 |
 | Eligible evaluation questions | 61 |
 | Development evaluation questions | 43 |
 | Held-out evaluation questions | 18 |
 | Additional software/API expenditure | AUD $0.00 |
 
-**Current milestone:** Step 25.5 — Structured RAG integration (intermediate checkpoint).
+**Current milestone:** Step 25.7 — Reusable RAG orchestration and development evaluation (checkpoint 15).
 
-**Next milestone:** Step 25.6 — Complete RAG orchestration.
+**Next milestone:** Step 26 — Claim-level source citation and factuality verification.
 
-**Last updated:** 28 December 2026.
+**Last updated:** 29 December 2026.
 
 ## 1. Project Objectives
 
@@ -156,7 +160,8 @@ independently tested and benchmarked.
     Grounded Answer and Source Citations
 
 The connection between retrieval and generation has been exercised
-with real enterprise evidence. Full reusable orchestration remains pending.
+with real enterprise evidence. The reusable RAGEngine now owns both
+retrieval and generation resources and returns structured responses with source provenance.
 
 ## 3. Technology Stack
 
@@ -927,6 +932,18 @@ representative accuracy or tail-latency benchmarks.
 
 See [RAG_REPORT.md](RAG_REPORT.md) for detailed results and limitations.
 
+### 15.7 Development RAG Evaluation (Step 25.7)
+
+The 43-question development run achieved 93.0% document hit rate and
+86.9% document recall within the top 20 reranked chunks. All 38 context
+configurations completed. The baseline produced 41/43 valid structured
+responses; a wider prompt achieved 42/43 but weakened expected-document
+citation overlap. The original defaults remain unchanged. The 18 held-out
+questions were not accessed. These are not factuality measurements.
+
+See [DEVELOPMENT_RAG_REPORT.md](DEVELOPMENT_RAG_REPORT.md) for the
+full experimental comparison, failure analysis and reproduction commands.
+
 ## 16. Automated Testing and Validation
 
 ### 16.1 Regression Test Results
@@ -939,10 +956,12 @@ See [RAG_REPORT.md](RAG_REPORT.md) for detailed results and limitations.
 | Cross-encoder reranking | 43/43 |
 | Local LLM inference | 110/110 |
 | RAG engine | 144/144 |
-| Total | 413/413 |
+| RAG orchestration | 32/32 |
+| Total | 445/445 |
 
-Combined regression run: 52.008 seconds, zero failures and zero errors.
-The previous checkpoint contained 253 tests; 160 tests were added.
+Combined orchestration regression run: 53.188 seconds, zero failures
+and zero errors (445 tests). Separately, 12 evaluator unit tests passed.
+Checkpoint preparation reruns the full suite and the evaluator tests.
 Passing tests does not establish factual answer accuracy.
 
 ### 16.2 Additional Validation
@@ -962,13 +981,13 @@ Passing tests does not establish factual answer accuracy.
 - Dependency health verification.
 
 These validation procedures are additional
-to the six counted regression suites.
+to the seven counted regression suites.
 
 Test counts are not a measurement of
 source-code coverage percentage.
 
-Real enterprise integration experiments have been completed; comprehensive
-labelled end-to-end evaluation remains future work.
+Development-only labelled end-to-end diagnostics have been completed;
+semantic factuality and held-out evaluation remain future work.
 
 ## 17. Project Structure
 
@@ -1018,6 +1037,9 @@ labelled end-to-end evaluation remains future work.
     |
     |-- rag_engine.py
     |-- test_rag_engine.py
+    |-- test_rag_orchestration.py
+    |-- evaluate_rag_development.py
+    |-- compare_rag_development.py
     |
     |-- README.md
     |-- requirements.txt
@@ -1034,6 +1056,7 @@ labelled end-to-end evaluation remains future work.
     |-- RERANKING_REPORT.md
     |-- LOCAL_LLM_REPORT.md
     |-- RAG_REPORT.md
+    |-- DEVELOPMENT_RAG_REPORT.md
     |
     |-- data/
     |   |-- raw/
@@ -1284,7 +1307,17 @@ with LocalLLMEngine() as llm:
 print(json.dumps(result, indent=2, ensure_ascii=False))
 ```
 
-This is an intermediate integration example, not a production API.
+This is a component-level integration example, not a production API.
+
+For reusable orchestration:
+
+```python
+from rag_engine import RAGEngine
+
+with RAGEngine() as engine:
+    result = engine.answer("What are the model deployment requirements?")
+    print(result["answer"])
+```
 
 ## 20. Running Automated Tests
 
@@ -1311,6 +1344,15 @@ This is an intermediate integration example, not a production API.
 ### RAG Engine
 
     python -m unittest discover -s . -p "test_rag_engine.py" -v
+
+### RAG Orchestration
+
+    python -m unittest discover -s . -p "test_rag_orchestration.py" -v
+
+### Development Evaluators
+
+    python evaluate_rag_development.py --self-test
+    python compare_rag_development.py --self-test
 
 ### Combined Regression
 
@@ -1444,6 +1486,7 @@ establish enterprise security or compliance.
 | [RERANKING_REPORT.md](RERANKING_REPORT.md) | Neural reranking and performance analysis |
 | [LOCAL_LLM_REPORT.md](LOCAL_LLM_REPORT.md) | Local inference, testing and generation benchmarks |
 | [RAG_REPORT.md](RAG_REPORT.md) | Structured RAG integration, experiments and limitations |
+| [DEVELOPMENT_RAG_REPORT.md](DEVELOPMENT_RAG_REPORT.md) | Development evaluation, controlled comparison and limitations |
 
 The technical reports preserve detailed
 methodology, experimental measurements,
@@ -1520,7 +1563,7 @@ documented in LOCAL_LLM_REPORT.md.
 
 ### Evaluation and Deployment
 
-- Full reusable RAG orchestration remains incomplete.
+- Reusable RAG orchestration is implemented; semantic answer verification remains incomplete.
 - Citation label validation is implemented; semantic citation verification remains pending.
 - Answer completeness and preservation of contractual qualifications remain unresolved.
 - Competing evidence may impair citation attribution.
@@ -1560,22 +1603,22 @@ Status: Completed for the initial development corpus.
 - [x] Step 22: Weighted hybrid retrieval
 - [x] Step 23: Cross-encoder reranking
 
-Formal retrieval-quality comparison is
-reserved for the evaluation phase.
+The initial development retrieval-quality benchmark is documented;
+final held-out comparison remains pending.
 
 ### Phase 3 — RAG Integration
 
 Status: In progress.
 
 - [x] Step 24: Local LLM implementation and validation
-- [ ] Step 25: Retrieval-augmented answer generation (Steps 25.1–25.5 implemented; orchestration pending)
+- [x] Step 25: Retrieval-augmented answer generation and reusable orchestration (development validated; factuality limitations remain)
 - [ ] Step 26: Source citations
 
 ### Phase 4 — Evaluation and Performance
 
-Status: Planned.
+Status: In progress.
 
-- [ ] Step 27: Automated retrieval evaluation
+- [x] Step 27: Automated retrieval evaluation (development baseline; held-out pending)
 - [ ] Step 28: RAG factuality evaluation
 - [ ] Step 29: Comprehensive latency benchmarking
 - [ ] Step 30: Performance optimisation
@@ -1637,16 +1680,17 @@ Four retrieval strategies are implemented:
 A verified local language model inference engine
 is also implemented and independently benchmarked.
 
-The current implementation has passed 413 automated regression tests
-across retrieval, generation and RAG integration.
+The current implementation has passed 445 automated regression tests
+across retrieval, generation, RAG integration and orchestration, plus
+12 evaluator unit tests.
 
 Structured retrieval-augmented generation is integrated and has been
-exercised with real enterprise evidence. Full reusable orchestration
-and formal quality evaluation are the next priorities.
+exercised with real enterprise evidence. Reusable orchestration and
+automated development evaluation are implemented. Claim-level factuality
+and semantic citation verification are the next priorities.
 
-Formal quality evaluation, semantic citation verification,
-application development and deployment remain
-subsequent milestones.
+Held-out evaluation, semantic citation verification, application
+development and deployment remain subsequent milestones.
 
 ## 30. Author
 
