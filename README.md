@@ -12,7 +12,8 @@ Retrieval and local generation are now connected through a validated
 structured RAG integration, reusable orchestration and a development-only
 evaluation pipeline with a reusable advisory citation audit. Exact source
 excerpts are available for review; independent factuality and final held-out
-evaluation remain in progress.
+evaluation remain in progress. A local FastAPI service exposes search,
+answer generation and advisory source excerpts.
 
 ## Project Highlights
 
@@ -26,7 +27,9 @@ evaluation remain in progress.
 | Embedding dimensions | 384 |
 | Retrieval strategies | 4 |
 | Locally executed AI models | 3 core + 1 experimental NLI |
-| Automated regression tests passed | 445/445 |
+| Automated regression tests passed | 463/463 |
+| API contract and lifecycle tests passed | 18/18 |
+| Real-model API smoke test | Passed |
 | Evaluator and advisory audit unit tests passed | 37/37 |
 | Baseline citation links audited | 111 |
 | Exact baseline evidence spans extracted | 331 |
@@ -37,9 +40,9 @@ evaluation remain in progress.
 | Held-out evaluation questions | 18 |
 | Additional software/API expenditure | AUD $0.00 |
 
-**Current milestone:** Step 26.3 — Advisory citation audit and evaluated NLI experiments (checkpoint 16).
+**Current milestone:** Step 31 — Local FastAPI backend (checkpoint 17).
 
-**Next milestone:** Application service integration; final factuality and held-out evaluation remain pending.
+**Next milestone:** Step 32 — Streamlit frontend; final factuality and held-out evaluation remain pending.
 
 **Last updated:** 29 December 2026.
 
@@ -190,8 +193,8 @@ retrieval and generation resources and returns structured responses with source 
 | EnterpriseRAG-Bench | v1.0.0 | Enterprise dataset |
 | Git and GitHub | Version control | Source code management |
 
-FastAPI, Streamlit, monitoring and deployment tooling
-are planned for subsequent milestones.
+FastAPI 0.141.1 and Uvicorn 0.52.1 provide the local application service.
+Streamlit, monitoring and deployment tooling are planned for subsequent milestones.
 
 ## 4. Enterprise Dataset Engineering
 
@@ -969,10 +972,12 @@ defaults remain unchanged. See [CITATION_AUDIT_REPORT.md](CITATION_AUDIT_REPORT.
 | Local LLM inference | 110/110 |
 | RAG engine | 144/144 |
 | RAG orchestration | 32/32 |
-| Total | 445/445 |
+| FastAPI contract and lifecycle | 18/18 |
+| Total | 463/463 |
 
-Combined orchestration regression run: 53.188 seconds, zero failures
-and zero errors (445 tests). Separately, 37 evaluator and advisory audit unit tests passed.
+The checkpoint-17 combined regression run passed 463 tests without
+failures or errors. Separately, 37 evaluator and advisory audit unit tests passed.
+The real-model API smoke test passed; it is not included in the 500 unit/regression tests.
 Checkpoint preparation reruns the full suite and the evaluator tests.
 Passing tests does not establish factual answer accuracy.
 
@@ -993,7 +998,7 @@ Passing tests does not establish factual answer accuracy.
 - Dependency health verification.
 
 These validation procedures are additional
-to the seven counted regression suites.
+to the eight counted regression suites.
 
 Test counts are not a measurement of
 source-code coverage percentage.
@@ -1055,6 +1060,9 @@ semantic factuality and held-out evaluation remain future work.
     |-- verify_rag_citations.py
     |-- evaluate_nli_citations.py
     |-- citation_audit.py
+    |-- enterprise_api.py
+    |-- test_enterprise_api.py
+    |-- smoke_enterprise_api.py
     |
     |-- README.md
     |-- requirements.txt
@@ -1073,6 +1081,7 @@ semantic factuality and held-out evaluation remain future work.
     |-- RAG_REPORT.md
     |-- DEVELOPMENT_RAG_REPORT.md
     |-- CITATION_AUDIT_REPORT.md
+    |-- API_REPORT.md
     |
     |-- data/
     |   |-- raw/
@@ -1335,6 +1344,17 @@ with RAGEngine() as engine:
     print(result["answer"])
 ```
 
+### Local FastAPI service
+
+    python -m uvicorn enterprise_api:app --host 127.0.0.1 --port 8000 --workers 1
+
+Open http://127.0.0.1:8000/docs for the interactive API schema.
+Endpoints: GET /health, POST /v1/search and POST /v1/answer.
+Run one worker and bind only to loopback: authentication and production
+network security are not implemented. The API reuses the original RAG
+configuration and returns advisory exact-source excerpts, not verified facts.
+See [API_REPORT.md](API_REPORT.md).
+
 ## 20. Running Automated Tests
 
 ### Semantic Retrieval
@@ -1372,6 +1392,11 @@ with RAGEngine() as engine:
     python verify_rag_citations.py --self-test
     python evaluate_nli_citations.py --self-test
     python citation_audit.py --self-test
+
+### Local API
+
+    python -m unittest test_enterprise_api -v
+    python smoke_enterprise_api.py
 
 ### Combined Regression
 
@@ -1507,6 +1532,7 @@ establish enterprise security or compliance.
 | [RAG_REPORT.md](RAG_REPORT.md) | Structured RAG integration, experiments and limitations |
 | [DEVELOPMENT_RAG_REPORT.md](DEVELOPMENT_RAG_REPORT.md) | Development evaluation, controlled comparison and limitations |
 | [CITATION_AUDIT_REPORT.md](CITATION_AUDIT_REPORT.md) | Exact evidence spans, NLI experiments and advisory limits |
+| [API_REPORT.md](API_REPORT.md) | Local service routes, resource lifecycle, API tests and limitations |
 
 The technical reports preserve detailed
 methodology, experimental measurements,
@@ -1592,7 +1618,8 @@ documented in LOCAL_LLM_REPORT.md.
 - Production-level concurrent load testing is incomplete.
 - Combined retrieval and generation memory has not been systematically benchmarked.
 - Source-code coverage percentage is not measured.
-- API, frontend and monitoring are not yet implemented.
+- The loopback API is implemented and smoke-tested; frontend, monitoring and production deployment remain pending.
+- API concurrency is deliberately restricted to one active inference; authentication and access control are not implemented.
 
 Results are not directly comparable with the
 full EnterpriseRAG-Bench leaderboard.
@@ -1649,9 +1676,9 @@ Status: In progress.
 
 ### Phase 5 — Application and Deployment
 
-Status: Planned.
+Status: In progress.
 
-- [ ] Step 31: FastAPI backend
+- [x] Step 31: FastAPI backend (local service and real-model smoke test)
 - [ ] Step 32: Streamlit frontend
 - [ ] Step 33: Monitoring and observability
 - [ ] Step 34: Local deployment
@@ -1700,18 +1727,19 @@ Four retrieval strategies are implemented:
 A verified local language model inference engine
 is also implemented and independently benchmarked.
 
-The current implementation has passed 445 automated regression tests
-across retrieval, generation, RAG integration and orchestration, plus
+The current implementation has passed 463 automated regression tests
+across retrieval, generation, RAG integration, orchestration and API contracts, plus
 37 evaluator and advisory audit unit tests.
 
 Structured retrieval-augmented generation is integrated and has been
 exercised with real enterprise evidence. Reusable orchestration and
 automated development evaluation are implemented, with an advisory
 claim-level evidence audit. Independent factuality review and frozen
-held-out evaluation remain pending; application integration is next.
+held-out evaluation remain pending. The local FastAPI service has passed
+its real-model smoke test; frontend integration is next.
 
-Held-out evaluation, semantic citation verification, application
-development and deployment remain subsequent milestones.
+Held-out evaluation, semantic citation verification, frontend development,
+monitoring and deployment remain subsequent milestones.
 
 ## 30. Author
 
