@@ -13,7 +13,8 @@ structured RAG integration, reusable orchestration and a development-only
 evaluation pipeline with a reusable advisory citation audit. Exact source
 excerpts are available for review; independent factuality and final held-out
 evaluation remain in progress. A local FastAPI service exposes search,
-answer generation and advisory source excerpts.
+answer generation and advisory source excerpts. A Streamlit frontend
+provides an interactive local interface for both search and generation.
 
 ## Project Highlights
 
@@ -27,7 +28,9 @@ answer generation and advisory source excerpts.
 | Embedding dimensions | 384 |
 | Retrieval strategies | 4 |
 | Locally executed AI models | 3 core + 1 experimental NLI |
-| Automated regression tests passed | 463/463 |
+| Automated regression tests passed | 478/478 |
+| Streamlit interaction tests passed | 6/6 |
+| Real loopback HTTP and frontend server smoke | Passed |
 | API contract and lifecycle tests passed | 18/18 |
 | Real-model API smoke test | Passed |
 | Evaluator and advisory audit unit tests passed | 37/37 |
@@ -40,9 +43,9 @@ answer generation and advisory source excerpts.
 | Held-out evaluation questions | 18 |
 | Additional software/API expenditure | AUD $0.00 |
 
-**Current milestone:** Step 31 — Local FastAPI backend (checkpoint 17).
+**Current milestone:** Step 32 — Streamlit frontend (checkpoint 18).
 
-**Next milestone:** Step 32 — Streamlit frontend; final factuality and held-out evaluation remain pending.
+**Next milestone:** Step 33 — Monitoring and observability; factuality and held-out evaluation remain pending.
 
 **Last updated:** 29 December 2026.
 
@@ -194,7 +197,9 @@ retrieval and generation resources and returns structured responses with source 
 | Git and GitHub | Version control | Source code management |
 
 FastAPI 0.141.1 and Uvicorn 0.52.1 provide the local application service.
-Streamlit, monitoring and deployment tooling are planned for subsequent milestones.
+Streamlit 1.66.1 provides the local frontend in a separate virtual
+environment with its own frozen dependencies. Monitoring and deployment
+hardening remain subsequent milestones.
 
 ## 4. Enterprise Dataset Engineering
 
@@ -973,11 +978,13 @@ defaults remain unchanged. See [CITATION_AUDIT_REPORT.md](CITATION_AUDIT_REPORT.
 | RAG engine | 144/144 |
 | RAG orchestration | 32/32 |
 | FastAPI contract and lifecycle | 18/18 |
-| Total | 463/463 |
+| Frontend HTTP client | 15/15 |
+| Total | 478/478 |
 
-The checkpoint-17 combined regression run passed 463 tests without
-failures or errors. Separately, 37 evaluator and advisory audit unit tests passed.
-The real-model API smoke test passed; it is not included in the 500 unit/regression tests.
+The checkpoint-18 combined regression run passed 478 tests without
+failures or errors. Separately, 37 evaluator and advisory audit unit tests
+and six Streamlit interaction tests passed (521 distinct automated tests).
+The real-model API and real loopback HTTP smoke tests passed separately.
 Checkpoint preparation reruns the full suite and the evaluator tests.
 Passing tests does not establish factual answer accuracy.
 
@@ -998,7 +1005,7 @@ Passing tests does not establish factual answer accuracy.
 - Dependency health verification.
 
 These validation procedures are additional
-to the eight counted regression suites.
+to the nine counted regression suites.
 
 Test counts are not a measurement of
 source-code coverage percentage.
@@ -1063,9 +1070,16 @@ semantic factuality and held-out evaluation remain future work.
     |-- enterprise_api.py
     |-- test_enterprise_api.py
     |-- smoke_enterprise_api.py
+    |-- frontend_app.py
+    |-- frontend_client.py
+    |-- test_frontend_client.py
+    |-- frontend_ui_tests.py
+    |-- run_enterprise_app.py
+    |-- .streamlit/config.toml
     |
     |-- README.md
     |-- requirements.txt
+    |-- requirements-ui.txt
     |-- .gitignore
     |
     |-- BENCHMARKS.md
@@ -1082,6 +1096,7 @@ semantic factuality and held-out evaluation remain future work.
     |-- DEVELOPMENT_RAG_REPORT.md
     |-- CITATION_AUDIT_REPORT.md
     |-- API_REPORT.md
+    |-- FRONTEND_REPORT.md
     |
     |-- data/
     |   |-- raw/
@@ -1355,6 +1370,23 @@ network security are not implemented. The API reuses the original RAG
 configuration and returns advisory exact-source excerpts, not verified facts.
 See [API_REPORT.md](API_REPORT.md).
 
+### Local Streamlit application
+
+From the project root with the original .venv activated, create the separate
+frontend environment on a fresh installation:
+
+    python -m venv data/environment/streamlit_venv
+    data/environment/streamlit_venv/bin/python -m pip install --only-binary=:all: -r requirements-ui.txt
+
+Launch both servers (stop any existing API server first):
+
+    python run_enterprise_app.py
+
+Open http://127.0.0.1:8501. The launcher starts one backend on port 8000
+and Streamlit on port 8501, both on loopback. Press Control-C in the
+launcher Terminal to stop both. Append --verify for the development-only
+real HTTP smoke test. See [FRONTEND_REPORT.md](FRONTEND_REPORT.md).
+
 ## 20. Running Automated Tests
 
 ### Semantic Retrieval
@@ -1397,6 +1429,11 @@ See [API_REPORT.md](API_REPORT.md).
 
     python -m unittest test_enterprise_api -v
     python smoke_enterprise_api.py
+
+### Frontend
+
+    python -m unittest test_frontend_client -v
+    data/environment/streamlit_venv/bin/python -m unittest frontend_ui_tests -v
 
 ### Combined Regression
 
@@ -1533,6 +1570,7 @@ establish enterprise security or compliance.
 | [DEVELOPMENT_RAG_REPORT.md](DEVELOPMENT_RAG_REPORT.md) | Development evaluation, controlled comparison and limitations |
 | [CITATION_AUDIT_REPORT.md](CITATION_AUDIT_REPORT.md) | Exact evidence spans, NLI experiments and advisory limits |
 | [API_REPORT.md](API_REPORT.md) | Local service routes, resource lifecycle, API tests and limitations |
+| [FRONTEND_REPORT.md](FRONTEND_REPORT.md) | Streamlit application, isolated environment, client/UI and network smoke tests |
 
 The technical reports preserve detailed
 methodology, experimental measurements,
@@ -1618,7 +1656,7 @@ documented in LOCAL_LLM_REPORT.md.
 - Production-level concurrent load testing is incomplete.
 - Combined retrieval and generation memory has not been systematically benchmarked.
 - Source-code coverage percentage is not measured.
-- The loopback API is implemented and smoke-tested; frontend, monitoring and production deployment remain pending.
+- The loopback API and Streamlit frontend are implemented and smoke-tested; monitoring and production deployment remain pending.
 - API concurrency is deliberately restricted to one active inference; authentication and access control are not implemented.
 
 Results are not directly comparable with the
@@ -1679,7 +1717,7 @@ Status: In progress.
 Status: In progress.
 
 - [x] Step 31: FastAPI backend (local service and real-model smoke test)
-- [ ] Step 32: Streamlit frontend
+- [x] Step 32: Streamlit frontend (isolated environment, client/UI tests and loopback HTTP smoke)
 - [ ] Step 33: Monitoring and observability
 - [ ] Step 34: Local deployment
 - [ ] Step 35: Final architecture documentation
@@ -1727,19 +1765,20 @@ Four retrieval strategies are implemented:
 A verified local language model inference engine
 is also implemented and independently benchmarked.
 
-The current implementation has passed 463 automated regression tests
-across retrieval, generation, RAG integration, orchestration and API contracts, plus
-37 evaluator and advisory audit unit tests.
+The current implementation has passed 478 automated regression tests
+across retrieval, generation, RAG integration, orchestration, API and
+frontend client contracts, plus 37 evaluator/audit tests and six
+Streamlit interaction tests: 521 distinct automated tests.
 
 Structured retrieval-augmented generation is integrated and has been
 exercised with real enterprise evidence. Reusable orchestration and
 automated development evaluation are implemented, with an advisory
 claim-level evidence audit. Independent factuality review and frozen
-held-out evaluation remain pending. The local FastAPI service has passed
-its real-model smoke test; frontend integration is next.
+held-out evaluation remain pending. The local FastAPI service and Streamlit
+frontend have passed real loopback HTTP smoke checks; monitoring is next.
 
-Held-out evaluation, semantic citation verification, frontend development,
-monitoring and deployment remain subsequent milestones.
+Held-out evaluation, semantic citation verification, monitoring and
+deployment hardening remain subsequent milestones.
 
 ## 30. Author
 
