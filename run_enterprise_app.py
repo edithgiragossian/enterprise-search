@@ -63,6 +63,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--verify", action="store_true", help="Run real HTTP search and answer smoke checks before opening UI.")
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--verify-only", action="store_true", help="Run smoke checks then stop both services without opening a browser.")
     args = parser.parse_args()
     if sys.prefix == sys.base_prefix:
         raise RuntimeError("Activate the project's existing .venv first.")
@@ -79,7 +80,7 @@ def main():
         try:
             print("Starting local AI backend (models load once)...", flush=True)
             backend = subprocess.Popen([sys.executable, "-m", "uvicorn", "enterprise_api:app",
-                                        "--host", "127.0.0.1", "--port", "8000", "--workers", "1"],
+                                        "--host", "127.0.0.1", "--port", "8000", "--workers", "1", "--no-access-log"],
                                        cwd=ROOT, stdout=bl, stderr=subprocess.STDOUT)
             health = wait_ready(backend, api.health, "API")
             print("API ready.", flush=True)
@@ -92,7 +93,7 @@ def main():
                                          cwd=ROOT, env=env, stdout=fl, stderr=subprocess.STDOUT)
             wait_ready(frontend, ui_ready, "Streamlit", limit=90)
             print("Frontend server ready.", flush=True)
-            if args.verify:
+            if args.verify or args.verify_only:
                 print("Verifying real HTTP search and answer routes...", flush=True)
                 search = api.search(QUESTION, 5)
                 answer = api.answer(QUESTION)
@@ -112,17 +113,45 @@ def main():
                 print(f"Real HTTP search: PASSED ({search['result_count']} results)")
                 print(f"Real HTTP answer: PASSED ({len(answer['claims'])} claims, {len(answer['sources'])} sources)")
                 print(f"Frontend server: PASSED (HTTP 200)\nReport: {p.relative_to(ROOT)}")
-            print("\nENTERPRISE SEARCH APPLICATION READY", flush=True)
-            print(f"Open: {UI_URL}\nKeep this Terminal open. Press Control-C to stop both servers.", flush=True)
-            if not args.no_browser:
+                # Exercise the actual HTTP validation path, then read process-local metrics.
                 try:
-                    webbrowser.open_new_tab(UI_URL)
-                except Exception:
-                    print("Open the local address manually in your browser.")
-            while True:
-                if backend.poll() is not None or frontend.poll() is not None:
-                    raise RuntimeError("One server stopped unexpectedly. See the local run logs.")
-                time.sleep(1)
+                    api.request("/v1/search", {"query": ""})
+                except api.FrontendError as exc:
+                    if "rejected" not in str(exc):
+                        raise
+                else:
+                    raise RuntimeError("Invalid request unexpectedly accepted.")
+                metrics = api.monitoring()
+                rs = metrics["routes"]["/v1/search"]
+                ra = metrics["routes"]["/v1/answer"]
+                if (rs["outcomes"]["success"] < 1 or rs["outcomes"]["client_error"] < 1 or
+                        ra["outcomes"]["success"] < 1 or metrics["active_requests"] != 0):
+                    raise RuntimeError("Monitoring counters do not match real HTTP smoke requests.")
+                monitor_report = run / "monitoring_smoke_report.json"
+                monitor_report.write_text(json.dumps({
+                    "status": "passed", "run_id": run_id, "held_out_questions_used": False,
+                    "frontend_http_status": 200, "invalid_request_rejected": True,
+                    "search_results": search["result_count"], "answer_claims": len(answer["claims"]),
+                    "answer_sources": len(answer["sources"]), "metrics": metrics,
+                    "interpretation": "Real loopback monitoring smoke; no factuality or load benchmark."
+                }, indent=2) + "\n", encoding="utf-8")
+                print("Monitoring counters: PASSED (search, answer, rejected input)")
+                print(f"Monitoring report: {monitor_report.relative_to(ROOT)}")
+
+            if args.verify_only:
+                print("Verification complete; stopping services.", flush=True)
+            else:
+                print("\nENTERPRISE SEARCH APPLICATION READY", flush=True)
+                print(f"Open: {UI_URL}\nKeep this Terminal open. Press Control-C to stop both servers.", flush=True)
+                if not args.no_browser:
+                    try:
+                        webbrowser.open_new_tab(UI_URL)
+                    except Exception:
+                        print("Open the local address manually in your browser.")
+                while True:
+                    if backend.poll() is not None or frontend.poll() is not None:
+                        raise RuntimeError("One server stopped unexpectedly. See the local run logs.")
+                    time.sleep(1)
         except KeyboardInterrupt:
             print("\nStopping local application...", flush=True)
         finally:

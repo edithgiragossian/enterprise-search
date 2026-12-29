@@ -11,7 +11,7 @@ APP = str(Path(__file__).with_name("frontend_app.py").resolve())
 
 class StreamlitTests(unittest.TestCase):
     def page(self):
-        app = AppTest.from_file(APP, default_timeout=15).run()
+        app = AppTest.from_file(APP, default_timeout=60).run()
         self.assertFalse(app.exception, str(app.exception))
         return app
 

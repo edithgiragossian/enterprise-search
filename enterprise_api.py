@@ -21,6 +21,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import JSONResponse
 
 from citation_audit import CitationAudit
+from service_monitor import ServiceMonitor, MetricsMiddleware
 
 API_VERSION = "0.1.0"
 MAX_BODY_BYTES = 64 * 1024
@@ -308,7 +309,10 @@ def create_app(engine_factory: Callable = real_engine_factory,
                     "No authentication; loopback only. Citations are not semantically verified.",
         lifespan=lifespan)
     app.state.service = None
+    monitor = ServiceMonitor()
+    app.state.monitor = monitor
     app.add_middleware(LimitBody)
+    app.add_middleware(MetricsMiddleware, monitor=monitor)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(allowed_hosts))
 
     def service(request: Request) -> EnterpriseService:
@@ -323,11 +327,19 @@ def create_app(engine_factory: Callable = real_engine_factory,
         return HealthResponse(status="ready", version=API_VERSION, mode="local-development",
             busy=s.lock.locked(), initialisation_ms=float(s.engine.initialisation_ms))
 
+    @app.get("/metrics")
+    def metrics(request: Request):
+        s = service(request)
+        return {**monitor.snapshot(), "engine_busy": s.lock.locked(),
+                "engine_initialisation_ms": float(s.engine.initialisation_ms)}
+
     @app.post("/v1/search", response_model=SearchResponse)
     def search(req: SearchRequest, request: Request):
         try:
             s = service(request)
-            return s.run(s.search, req)
+            result = s.run(s.search, req)
+            request.state.monitor_detail = {"latency_ms": result.latency_ms}
+            return result
         except HTTPException:
             raise
         except Exception as exc:
@@ -338,7 +350,10 @@ def create_app(engine_factory: Callable = real_engine_factory,
     def answer(req: AnswerRequest, request: Request):
         try:
             s = service(request)
-            return s.run(s.answer, req)
+            result = s.run(s.answer, req)
+            request.state.monitor_detail = {"latency_ms": result.latency_ms,
+                "insufficient_evidence": result.insufficient_evidence, "generation_skipped": result.generation_skipped}
+            return result
         except HTTPException:
             raise
         except Exception as exc:

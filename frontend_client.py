@@ -25,7 +25,7 @@ def require(ok, message="Unexpected response from the local API."):
 
 
 def request(path, payload=None, timeout=300):
-    require(path in ("/health", "/v1/search", "/v1/answer"), "Unsupported API route.")
+    require(path in ("/health", "/v1/search", "/v1/answer", "/metrics"), "Unsupported API route.")
     req = Request(BASE + path, data=None if payload is None else json.dumps(payload).encode("utf-8"),
                   headers={"Accept": "application/json", "Content-Type": "application/json"},
                   method="GET" if payload is None else "POST")
@@ -149,4 +149,49 @@ def answer(question, document_type=None, document_id=None):
                         isinstance(span.get("missing_quantity_tokens"), list) and
                         all(text(x) for x in span["missing_quantity_tokens"]))
     valid_latency(data.get("latency_ms"))
+    return data
+
+def monitoring():
+    data = request("/metrics", timeout=3)
+    require(data.get("schema_version") == 1 and data.get("scope") == "process_local_since_startup")
+    for key in ("uptime_seconds", "process_cpu_seconds", "engine_initialisation_ms"):
+        require(number(data.get(key)) and data[key] >= 0)
+    require(data.get("peak_rss_mib") is None or (number(data["peak_rss_mib"]) and data["peak_rss_mib"] >= 0))
+    require(type(data.get("engine_busy")) is bool)
+    for key in ("active_requests", "peak_active_requests", "latency_window", "event_window"):
+        require(integer(data.get(key)) and data[key] >= 0)
+    require(1 <= data["latency_window"] <= 100 and 1 <= data["event_window"] <= 50)
+    require(data["active_requests"] <= data["peak_active_requests"])
+    routes = data.get("routes")
+    require(isinstance(routes, dict) and set(routes) == {"/v1/search", "/v1/answer"})
+    groups = {"success", "client_error", "unavailable", "server_error", "other", "aborted"}
+    for route, row in routes.items():
+        require(isinstance(row, dict))
+        for key in ("started", "active", "completed", "insufficient_evidence", "generation_skipped"):
+            require(integer(row.get(key)) and row[key] >= 0)
+        counts = row.get("outcomes")
+        require(isinstance(counts, dict) and set(counts) == groups and
+                all(integer(v) and v >= 0 for v in counts.values()))
+        require(row["completed"] == sum(counts.values()) and row["started"] == row["completed"] + row["active"])
+        require(row["insufficient_evidence"] <= counts["success"] and row["generation_skipped"] <= counts["success"])
+        lat = row.get("successful_latency_ms")
+        require(isinstance(lat, dict) and integer(lat.get("count")) and lat["count"] == counts["success"])
+        require(integer(lat.get("recent_sample_count")) and
+                lat["recent_sample_count"] == min(lat["count"], data["latency_window"]))
+        for k in ("mean", "max", "recent_p50", "recent_p95"):
+            require((lat.get(k) is None and lat["count"] == 0) or (number(lat.get(k)) and lat[k] >= 0))
+        valid_latency(row.get("component_mean_ms"))
+        require(set(row["component_mean_ms"]).issubset(
+            {"api_total","retrieval","context_construction","context_and_generation","model_generation","total"}))
+    require(sum(row["active"] for row in routes.values()) == data["active_requests"])
+    recent = data.get("recent_requests")
+    require(isinstance(recent, list) and len(recent) <= data["event_window"])
+    for event in recent:
+        require(isinstance(event, dict) and event.get("route") in routes and event.get("outcome") in groups)
+        require(text(event.get("request_id")) and len(event["request_id"]) == 32 and
+                all(c in "0123456789abcdef" for c in event["request_id"]))
+        require(text(event.get("completed_at")) and len(event["completed_at"]) <= 64 and
+                number(event.get("elapsed_ms")) and event["elapsed_ms"] >= 0)
+        status = event.get("status")
+        require(status is None or (integer(status) and 100 <= status <= 599))
     return data

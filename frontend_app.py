@@ -92,6 +92,73 @@ def render_answer(data):
             render_source(source, number, True)
 
 
+def render_monitoring():
+    st.subheader("System monitoring")
+    st.caption("Live process-local measurements. Counts reset when the API restarts; request contents are not collected.")
+    st.button("Refresh snapshot", key="refresh_metrics")
+    try:
+        snap = api.monitoring()
+    except api.FrontendError as exc:
+        st.error(str(exc))
+        return
+    rows = snap["routes"]
+    completed = sum(r["completed"] for r in rows.values())
+    success = sum(r["outcomes"]["success"] for r in rows.values())
+    errors = sum(r["outcomes"]["server_error"] for r in rows.values())
+    a, b, c, d = st.columns(4)
+    a.metric("Completed requests", completed)
+    b.metric("Successful requests", success)
+    c.metric("Server errors", errors)
+    d.metric("Engine", "Busy" if snap["engine_busy"] else "Ready")
+    a, b, c = st.columns(3)
+    a.metric("Uptime", f"{snap['uptime_seconds']/60:.1f} min")
+    b.metric("Peak backend memory", f"{snap['peak_rss_mib']/1024:.2f} GiB" if snap["peak_rss_mib"] is not None else "Unavailable")
+    c.metric("Active HTTP requests", snap["active_requests"])
+    def compact_table(headers, values):
+        # Native text widgets avoid loading dataframe/Arrow serializers
+        # for these small bounded tables, including in Streamlit AppTest.
+        for column, heading in zip(st.columns(len(headers)), headers):
+            column.caption(heading)
+        for record in values:
+            for column, value in zip(st.columns(len(headers)), record):
+                column.text(str(value))
+
+    st.markdown("**Request outcomes**")
+    compact_table(
+        ["Mode", "Completed", "Success", "Client errors", "Unavailable", "Server errors", "Other / aborted"],
+        [(name, r["completed"], r["outcomes"]["success"], r["outcomes"]["client_error"],
+          r["outcomes"]["unavailable"], r["outcomes"]["server_error"], r["outcomes"]["other"] + r["outcomes"]["aborted"])
+         for name, r in (("Search", rows["/v1/search"]), ("AI answer", rows["/v1/answer"]))],
+    )
+    def ms(x):
+        return "—" if x is None else f"{x/1000:.3f} s"
+    st.markdown("**Successful request latency**")
+    compact_table(
+        ["Mode", "Lifetime mean", "Recent median", "Recent p95", "Recent samples"],
+        [(name, ms(r["successful_latency_ms"]["mean"]), ms(r["successful_latency_ms"]["recent_p50"]),
+          ms(r["successful_latency_ms"]["recent_p95"]), r["successful_latency_ms"]["recent_sample_count"])
+         for name, r in (("Search", rows["/v1/search"]), ("AI answer", rows["/v1/answer"]))],
+    )
+    st.caption(f"Recent percentiles use up to {snap['latency_window']} successful requests per route; small samples are exploratory.")
+    answer = rows["/v1/answer"]
+    st.markdown("**Answer diagnostics**")
+    a, b = st.columns(2)
+    a.metric("Insufficient evidence reported", answer["insufficient_evidence"])
+    b.metric("Generation skipped", answer["generation_skipped"])
+    st.caption("Model diagnostics are not an assessment of factual accuracy.")
+    st.markdown("**Recent requests**")
+    if snap["recent_requests"]:
+        records = snap["recent_requests"][:10]
+        st.caption(f"Showing {len(records)} of {len(snap['recent_requests'])} recent records.")
+        for index, event in enumerate(records, 1):
+            mode_name = "Search" if event["route"] == "/v1/search" else "AI answer"
+            status = str(event["status"]) if event["status"] is not None else "Aborted"
+            with st.expander(f"{index}. {mode_name} · {status} · {event['elapsed_ms']:.1f} ms"):
+                st.text(f"Request ID: {event['request_id']}\nOutcome: {event['outcome']}\nCompleted (UTC): {event['completed_at']}")
+    else:
+        st.info("No search or answer requests since startup.")
+
+
 st.sidebar.title("Enterprise Search")
 st.sidebar.caption("Local retrieval & generation")
 try:
@@ -109,17 +176,23 @@ else:
     st.sidebar.caption("Check the application Terminal.")
 st.sidebar.divider()
 st.sidebar.markdown("**Mode**")
-mode = st.sidebar.radio("Mode", ["AI answer", "Document search"], label_visibility="collapsed", key="mode")
+mode = st.sidebar.radio("Mode", ["AI answer", "Document search", "System monitoring"], label_visibility="collapsed", key="mode")
 if mode == "AI answer":
     st.sidebar.caption("Generate a structured answer grounded in retrieved enterprise passages.")
-else:
+elif mode == "Document search":
     st.sidebar.caption("Retrieve ranked enterprise passages without generating an answer.")
+else:
+    st.sidebar.caption("Review runtime health, request outcomes and latency.")
 st.sidebar.divider()
 st.sidebar.caption("Local processing · no paid inference API")
 st.sidebar.caption("Development interface; citations require review.")
 
 st.title("Enterprise Search & RAG")
 st.caption("Find information across your enterprise corpus and review the evidence behind each answer.")
+if mode == "System monitoring":
+    render_monitoring()
+    st.stop()
+
 with st.form("query_form", clear_on_submit=False):
     question = st.text_area("Question or search query", placeholder="e.g. What are the model deployment requirements?",
                             max_chars=4000, height=100, key="query")
