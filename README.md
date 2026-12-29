@@ -11,8 +11,8 @@ language model inference engine.
 Retrieval and local generation are now connected through a validated
 structured RAG integration, reusable orchestration and a development-only
 evaluation pipeline with a reusable advisory citation audit. Exact source
-excerpts are available for review; independent factuality and final held-out
-evaluation remain in progress. A local FastAPI service exposes search,
+excerpts are available for review; the frozen held-out evaluation and provisional assistant factuality
+review are complete. Independent human adjudication remains pending. A local FastAPI service exposes search,
 answer generation and advisory source excerpts. A Streamlit frontend
 provides an interactive local interface for both search and generation,
 with a privacy-preserving process-local monitoring dashboard.
@@ -46,13 +46,18 @@ with a privacy-preserving process-local monitoring dashboard.
 | Eligible evaluation questions | 61 |
 | Development evaluation questions | 43 |
 | Held-out evaluation questions | 18 |
+| Held-out document recall (top 20 distinct returned documents, macro) | 90.5% |
+| Held-out valid structured outputs | 17/18 |
+| Provisionally fully correct answers (all attempts) | 5/18 (27.8%) |
+| Provisionally fully supported generated claims | 12/23 (52.2%) |
+| Total distinct automated tests | 565/565 |
 | Additional software/API expenditure | AUD $0.00 |
 
-**Current milestone:** Step 34 — Prepared local deployment (checkpoint 20).
+**Current milestone:** Frozen held-out assessment and provisional factuality review (checkpoint 21).
 
-**Next milestone:** Final evaluation, architecture documentation and portfolio preparation.
+**Next milestone:** Architecture documentation and portfolio preparation; optimisation and concurrent load testing remain optional future engineering work.
 
-**Last updated:** 29 December 2026.
+**Last updated:** 30 December 2026.
 
 ## 1. Project Objectives
 
@@ -970,6 +975,23 @@ incorrectly supported one of four synthetic contradictions. No automatic
 verification gate or answer rejection was enabled. The original RAG
 defaults remain unchanged. See [CITATION_AUDIT_REPORT.md](CITATION_AUDIT_REPORT.md).
 
+### 15.9 Frozen Held-Out Assessment
+
+All 18 reserved questions were attempted once using the frozen development
+baseline; 18 retrieval operations succeeded and 17 structured outputs
+were valid. Top-20 distinct-document macro recall was 90.5% and hit rate
+94.4%. Provisional assistant rubric review judged 5/18 answers fully
+correct, 7 partially correct, 2 incorrect, 3 effective abstentions and
+1 generation error. Of 23 generated claim objects, 12 were fully
+supported, 3 partially supported and 8 unsupported by their actual
+citations. Correctness and citation support are separate measures.
+Median all-attempt end-to-end latency was 11.98 seconds on the tested
+Intel iMac. This is a small sequential sample, not a load benchmark.
+
+These are honest baseline results, not a claim of production accuracy
+or independently adjudicated factuality. No held-out tuning was performed.
+See [FINAL_EVALUATION_REPORT.md](FINAL_EVALUATION_REPORT.md).
+
 ## 16. Automated Testing and Validation
 
 ### 16.1 Regression Test Results
@@ -990,9 +1012,9 @@ defaults remain unchanged. See [CITATION_AUDIT_REPORT.md](CITATION_AUDIT_REPORT.
 | Local deployment preflight | 13/13 |
 | Total | 510/510 |
 
-The checkpoint-20 combined regression run passed 510 tests without
-failures or errors. Separately, 37 evaluator and advisory audit unit tests
-and nine Streamlit interaction tests passed (556 distinct automated tests).
+The checkpoint-21 combined regression run passed 510 tests without
+failures or errors. Separately, 46 evaluator and advisory audit unit tests
+and nine Streamlit interaction tests passed (565 distinct automated tests).
 The real-model API and real loopback HTTP smoke tests passed separately.
 Checkpoint preparation reruns the full suite and the evaluator tests.
 Passing tests does not establish factual answer accuracy.
@@ -1019,8 +1041,9 @@ to the twelve counted regression suites.
 Test counts are not a measurement of
 source-code coverage percentage.
 
-Development-only labelled end-to-end diagnostics have been completed;
-semantic factuality and held-out evaluation remain future work.
+Development diagnostics and the frozen held-out evaluation are complete.
+Provisional assistant semantic review is documented; independent human
+adjudication and larger-scale validation remain future work.
 
 ## 17. Project Structure
 
@@ -1072,6 +1095,7 @@ semantic factuality and held-out evaluation remain future work.
     |-- test_rag_engine.py
     |-- test_rag_orchestration.py
     |-- evaluate_rag_development.py
+    |-- evaluate_final_rag.py
     |-- compare_rag_development.py
     |-- verify_rag_citations.py
     |-- evaluate_nli_citations.py
@@ -1115,6 +1139,7 @@ semantic factuality and held-out evaluation remain future work.
     |-- FRONTEND_REPORT.md
     |-- MONITORING_REPORT.md
     |-- DEPLOYMENT_REPORT.md
+    |-- FINAL_EVALUATION_REPORT.md
     |
     |-- data/
     |   |-- raw/
@@ -1624,6 +1649,7 @@ establish enterprise security or compliance.
 | [FRONTEND_REPORT.md](FRONTEND_REPORT.md) | Streamlit application, isolated environment, client/UI and network smoke tests |
 | [MONITORING_REPORT.md](MONITORING_REPORT.md) | Request accounting, privacy boundaries, latency windows and local monitoring smoke |
 | [DEPLOYMENT_REPORT.md](DEPLOYMENT_REPORT.md) | Reproducible preflight, local launcher, real deployment verification and operational boundaries |
+| [FINAL_EVALUATION_REPORT.md](FINAL_EVALUATION_REPORT.md) | Frozen held-out metrics, provisional review, latency and limitations |
 
 The technical reports preserve detailed
 methodology, experimental measurements,
@@ -1742,8 +1768,8 @@ Status: Completed for the initial development corpus.
 - [x] Step 22: Weighted hybrid retrieval
 - [x] Step 23: Cross-encoder reranking
 
-The initial development retrieval-quality benchmark is documented;
-final held-out comparison remains pending.
+Development retrieval-quality and frozen held-out diagnostics are documented;
+their ranking depths differ and are not directly interchangeable.
 
 ### Phase 3 — RAG Integration
 
@@ -1757,14 +1783,14 @@ Status: In progress.
 
 Status: In progress.
 
-- [x] Step 27: Automated retrieval evaluation (development baseline; held-out pending)
-- [ ] Step 28: RAG factuality evaluation
-- [ ] Step 29: Comprehensive latency benchmarking
+- [x] Step 27: Automated retrieval evaluation (development and held-out baselines)
+- [x] Step 28: RAG factuality evaluation (provisional review; independent adjudication pending)
+- [ ] Step 29: Comprehensive latency benchmarking (sequential held-out measured; concurrent/load study pending)
 - [ ] Step 30: Performance optimisation
 - [ ] Chunking configuration comparison
 - [ ] Retrieval parameter optimisation
 - [ ] Concurrent load testing
-- [ ] Final held-out evaluation
+- [x] Final held-out evaluation (frozen baseline; no tuning)
 
 ### Phase 5 — Application and Deployment
 
@@ -1821,21 +1847,21 @@ is also implemented and independently benchmarked.
 
 The current implementation has passed 510 automated regression tests
 across retrieval, generation, RAG integration, orchestration, API,
-frontend, monitoring and deployment contracts, plus 37 evaluator/audit
-tests and nine Streamlit interaction tests: 556 distinct automated tests.
+frontend, monitoring and deployment contracts, plus 46 evaluator/audit
+tests and nine Streamlit interaction tests: 565 distinct automated tests.
 
 Structured retrieval-augmented generation is integrated and has been
 exercised with real enterprise evidence. Reusable orchestration and
 automated development evaluation are implemented, with an advisory
-claim-level evidence audit. Independent factuality review and frozen
-held-out evaluation remain pending. The local FastAPI service and Streamlit
+claim-level evidence audit. Frozen held-out evaluation and provisional
+assistant review are complete; independent human adjudication remains pending.
+The local FastAPI service and Streamlit
 frontend and monitoring dashboard have passed real loopback HTTP smoke
 and automated UI checks. The prepared Intel macOS deployment has passed
-preflight and real end-to-end verification. Final evaluation and
-architecture documentation are next.
-
-Held-out evaluation, semantic citation verification and deployment
-hardening remain subsequent milestones.
+preflight and real end-to-end verification. Architecture documentation
+and portfolio preparation are next. Further optimisation, independent
+factuality review, concurrent load and deployment hardening remain
+future engineering work.
 
 ## 30. Author
 
