@@ -10,7 +10,8 @@ language model inference engine.
 
 Retrieval and local generation are now connected through a validated
 structured RAG integration, reusable orchestration and a development-only
-evaluation pipeline. Semantic citation verification and final held-out
+evaluation pipeline with a reusable advisory citation audit. Exact source
+excerpts are available for review; independent factuality and final held-out
 evaluation remain in progress.
 
 ## Project Highlights
@@ -24,9 +25,11 @@ evaluation remain in progress.
 | Indexed enterprise chunks | 11,999 |
 | Embedding dimensions | 384 |
 | Retrieval strategies | 4 |
-| Locally executed AI models | 3 |
+| Locally executed AI models | 3 core + 1 experimental NLI |
 | Automated regression tests passed | 445/445 |
-| Evaluator unit tests passed | 12/12 |
+| Evaluator and advisory audit unit tests passed | 37/37 |
+| Baseline citation links audited | 111 |
+| Exact baseline evidence spans extracted | 331 |
 | Development retrieval hit rate (top 20 chunks, document-level) | 93.0% |
 | Development baseline valid structured outputs | 41/43 |
 | Eligible evaluation questions | 61 |
@@ -34,9 +37,9 @@ evaluation remain in progress.
 | Held-out evaluation questions | 18 |
 | Additional software/API expenditure | AUD $0.00 |
 
-**Current milestone:** Step 25.7 — Reusable RAG orchestration and development evaluation (checkpoint 15).
+**Current milestone:** Step 26.3 — Advisory citation audit and evaluated NLI experiments (checkpoint 16).
 
-**Next milestone:** Step 26 — Claim-level source citation and factuality verification.
+**Next milestone:** Application service integration; final factuality and held-out evaluation remain pending.
 
 **Last updated:** 29 December 2026.
 
@@ -944,6 +947,15 @@ questions were not accessed. These are not factuality measurements.
 See [DEVELOPMENT_RAG_REPORT.md](DEVELOPMENT_RAG_REPORT.md) for the
 full experimental comparison, failure analysis and reproduction commands.
 
+### 15.8 Advisory Citation Audit (Step 26)
+
+All 111 baseline citation links were audited, producing 331 exact
+offset-checked evidence spans. Short-span NLI recovered six of eight
+provisionally supported examples at a 0.50 diagnostic threshold, but
+incorrectly supported one of four synthetic contradictions. No automatic
+verification gate or answer rejection was enabled. The original RAG
+defaults remain unchanged. See [CITATION_AUDIT_REPORT.md](CITATION_AUDIT_REPORT.md).
+
 ## 16. Automated Testing and Validation
 
 ### 16.1 Regression Test Results
@@ -960,7 +972,7 @@ full experimental comparison, failure analysis and reproduction commands.
 | Total | 445/445 |
 
 Combined orchestration regression run: 53.188 seconds, zero failures
-and zero errors (445 tests). Separately, 12 evaluator unit tests passed.
+and zero errors (445 tests). Separately, 37 evaluator and advisory audit unit tests passed.
 Checkpoint preparation reruns the full suite and the evaluator tests.
 Passing tests does not establish factual answer accuracy.
 
@@ -1040,6 +1052,9 @@ semantic factuality and held-out evaluation remain future work.
     |-- test_rag_orchestration.py
     |-- evaluate_rag_development.py
     |-- compare_rag_development.py
+    |-- verify_rag_citations.py
+    |-- evaluate_nli_citations.py
+    |-- citation_audit.py
     |
     |-- README.md
     |-- requirements.txt
@@ -1057,6 +1072,7 @@ semantic factuality and held-out evaluation remain future work.
     |-- LOCAL_LLM_REPORT.md
     |-- RAG_REPORT.md
     |-- DEVELOPMENT_RAG_REPORT.md
+    |-- CITATION_AUDIT_REPORT.md
     |
     |-- data/
     |   |-- raw/
@@ -1353,6 +1369,9 @@ with RAGEngine() as engine:
 
     python evaluate_rag_development.py --self-test
     python compare_rag_development.py --self-test
+    python verify_rag_citations.py --self-test
+    python evaluate_nli_citations.py --self-test
+    python citation_audit.py --self-test
 
 ### Combined Regression
 
@@ -1487,6 +1506,7 @@ establish enterprise security or compliance.
 | [LOCAL_LLM_REPORT.md](LOCAL_LLM_REPORT.md) | Local inference, testing and generation benchmarks |
 | [RAG_REPORT.md](RAG_REPORT.md) | Structured RAG integration, experiments and limitations |
 | [DEVELOPMENT_RAG_REPORT.md](DEVELOPMENT_RAG_REPORT.md) | Development evaluation, controlled comparison and limitations |
+| [CITATION_AUDIT_REPORT.md](CITATION_AUDIT_REPORT.md) | Exact evidence spans, NLI experiments and advisory limits |
 
 The technical reports preserve detailed
 methodology, experimental measurements,
@@ -1564,7 +1584,7 @@ documented in LOCAL_LLM_REPORT.md.
 ### Evaluation and Deployment
 
 - Reusable RAG orchestration is implemented; semantic answer verification remains incomplete.
-- Citation label validation is implemented; semantic citation verification remains pending.
+- Citation label validation and exact advisory evidence excerpts are implemented; reliable semantic verification remains unestablished.
 - Answer completeness and preservation of contractual qualifications remain unresolved.
 - Competing evidence may impair citation attribution.
 - Formal factuality evaluation remains future work.
@@ -1612,7 +1632,7 @@ Status: In progress.
 
 - [x] Step 24: Local LLM implementation and validation
 - [x] Step 25: Retrieval-augmented answer generation and reusable orchestration (development validated; factuality limitations remain)
-- [ ] Step 26: Source citations
+- [x] Step 26: Source citations and advisory evidence-span audit (automatic semantic gating not justified)
 
 ### Phase 4 — Evaluation and Performance
 
@@ -1682,12 +1702,13 @@ is also implemented and independently benchmarked.
 
 The current implementation has passed 445 automated regression tests
 across retrieval, generation, RAG integration and orchestration, plus
-12 evaluator unit tests.
+37 evaluator and advisory audit unit tests.
 
 Structured retrieval-augmented generation is integrated and has been
 exercised with real enterprise evidence. Reusable orchestration and
-automated development evaluation are implemented. Claim-level factuality
-and semantic citation verification are the next priorities.
+automated development evaluation are implemented, with an advisory
+claim-level evidence audit. Independent factuality review and frozen
+held-out evaluation remain pending; application integration is next.
 
 Held-out evaluation, semantic citation verification, application
 development and deployment remain subsequent milestones.
