@@ -17,6 +17,26 @@ answer generation and advisory source excerpts. A Streamlit frontend
 provides an interactive local interface for both search and generation,
 with a privacy-preserving process-local monitoring dashboard.
 
+## Portfolio overview
+
+This is a **completed local engineering prototype**, not a production
+enterprise service or a claim of production-grade answer accuracy.
+
+- [System architecture](ARCHITECTURE.md): data/index flow, runtime
+  boundaries, request lifecycle, configuration and trade-offs.
+- [Portfolio case study and demo guide](PORTFOLIO.md): results,
+  reproducible demonstration, resume bullets and interview preparation.
+- [Final held-out evaluation](FINAL_EVALUATION_REPORT.md): frozen baseline,
+  provisional semantic review and documented failure modes.
+
+For the already prepared Intel macOS environment, launch the application:
+
+    .venv/bin/python local_deploy.py launch
+
+Open http://127.0.0.1:8501. For a fresh checkout, first follow the data,
+model, index and environment preparation instructions below. A complete
+fresh-clone deployment has not been validated.
+
 ## Project Highlights
 
 | Engineering metric | Current result |
@@ -53,9 +73,9 @@ with a privacy-preserving process-local monitoring dashboard.
 | Total distinct automated tests | 565/565 |
 | Additional software/API expenditure | AUD $0.00 |
 
-**Current milestone:** Frozen held-out assessment and provisional factuality review (checkpoint 21).
+**Current milestone:** Completed local portfolio baseline — architecture and portfolio documentation (checkpoint 22).
 
-**Next milestone:** Architecture documentation and portfolio preparation; optimisation and concurrent load testing remain optional future engineering work.
+**Future work:** Improve answer grounding on development data, independently adjudicate a new untouched evaluation set, benchmark load and validate fresh-clone deployment.
 
 **Last updated:** 30 December 2026.
 
@@ -181,6 +201,8 @@ independently tested and benchmarked.
 The connection between retrieval and generation has been exercised
 with real enterprise evidence. The reusable RAGEngine now owns both
 retrieval and generation resources and returns structured responses with source provenance.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the final system and deployment diagrams, component contracts and limitations.
 
 ## 3. Technology Stack
 
@@ -1140,6 +1162,8 @@ adjudication and larger-scale validation remain future work.
     |-- MONITORING_REPORT.md
     |-- DEPLOYMENT_REPORT.md
     |-- FINAL_EVALUATION_REPORT.md
+    |-- ARCHITECTURE.md
+    |-- PORTFOLIO.md
     |
     |-- data/
     |   |-- raw/
@@ -1650,6 +1674,8 @@ establish enterprise security or compliance.
 | [MONITORING_REPORT.md](MONITORING_REPORT.md) | Request accounting, privacy boundaries, latency windows and local monitoring smoke |
 | [DEPLOYMENT_REPORT.md](DEPLOYMENT_REPORT.md) | Reproducible preflight, local launcher, real deployment verification and operational boundaries |
 | [FINAL_EVALUATION_REPORT.md](FINAL_EVALUATION_REPORT.md) | Frozen held-out metrics, provisional review, latency and limitations |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Final architecture, request flow, resource lifecycle and deployment boundaries |
+| [PORTFOLIO.md](PORTFOLIO.md) | Portfolio case study, demo walkthrough, resume bullets and interview preparation |
 
 The technical reports preserve detailed
 methodology, experimental measurements,
@@ -1704,7 +1730,7 @@ documented in LOCAL_LLM_REPORT.md.
 
 ### Retrieval
 
-- Formal enterprise retrieval accuracy is not yet measured.
+- Labelled retrieval quality was measured on limited benchmark subsets; general enterprise retrieval accuracy is not established.
 - BM25 parameters and RRF weights remain provisional.
 - Reranker relevance thresholds are not calibrated.
 - Semantic retrieval may return irrelevant nearest neighbours.
@@ -1730,7 +1756,7 @@ documented in LOCAL_LLM_REPORT.md.
 - Citation label validation and exact advisory evidence excerpts are implemented; reliable semantic verification remains unestablished.
 - Answer completeness and preservation of contractual qualifications remain unresolved.
 - Competing evidence may impair citation attribution.
-- Formal factuality evaluation remains future work.
+- A provisional assistant factuality review is complete; independent human adjudication and larger-scale evaluation remain future work.
 - Benchmark tail-latency estimates are exploratory.
 - Production-level concurrent load testing is incomplete.
 - Combined retrieval and generation memory has not been systematically benchmarked.
@@ -1794,14 +1820,14 @@ Status: In progress.
 
 ### Phase 5 — Application and Deployment
 
-Status: In progress.
+Status: Completed for the local portfolio baseline.
 
 - [x] Step 31: FastAPI backend (local service and real-model smoke test)
 - [x] Step 32: Streamlit frontend (isolated environment, client/UI tests and loopback HTTP smoke)
 - [x] Step 33: Monitoring and observability (process-local metrics and dashboard)
 - [x] Step 34: Local deployment (prepared Intel macOS installation; preflight and real smoke)
-- [ ] Step 35: Final architecture documentation
-- [ ] Step 36: Portfolio and interview preparation
+- [x] Step 35: Final architecture documentation
+- [x] Step 36: Portfolio and interview preparation
 
 ## 28. Project Constraints and Cost
 
@@ -1858,8 +1884,10 @@ assistant review are complete; independent human adjudication remains pending.
 The local FastAPI service and Streamlit
 frontend and monitoring dashboard have passed real loopback HTTP smoke
 and automated UI checks. The prepared Intel macOS deployment has passed
-preflight and real end-to-end verification. Architecture documentation
-and portfolio preparation are next. Further optimisation, independent
+preflight and real end-to-end verification. Architecture and portfolio
+documentation are complete. This documentation-only checkpoint preserves
+the 565-test software validation recorded at checkpoint 21; it does not
+repeat model inference or the held-out run. Further optimisation, independent
 factuality review, concurrent load and deployment hardening remain
 future engineering work.
 
